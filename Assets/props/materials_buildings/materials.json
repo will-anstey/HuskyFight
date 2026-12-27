@@ -1,0 +1,1466 @@
+{
+ "bld_frame_grey": {
+  "baseColor": [
+   0.3663,
+   0.4072,
+   0.4179,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.3663,
+   0.4072,
+   0.4179
+  ]
+ },
+ "bld_frame_silver": {
+  "baseColor": [
+   0.5457,
+   0.5711,
+   0.5841,
+   1.0
+  ],
+  "roughness": 0.35,
+  "metallic": 0.5,
+  "surface": 2,
+  "averageAlbedo": [
+   0.5457,
+   0.5711,
+   0.5841
+  ]
+ },
+ "bld_frame_bronze": {
+  "baseColor": [
+   0.0782,
+   0.0513,
+   0.0343,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.4,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0782,
+   0.0513,
+   0.0343
+  ]
+ },
+ "bld_panel_cream": {
+  "baseColor": [
+   0.6867,
+   0.6514,
+   0.5395,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.6867,
+   0.6514,
+   0.5395
+  ]
+ },
+ "bld_panel_white": {
+  "baseColor": [
+   0.7011,
+   0.7157,
+   0.7157,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.7011,
+   0.7157,
+   0.7157
+  ]
+ },
+ "bld_panel_silver": {
+  "baseColor": [
+   0.6445,
+   0.6654,
+   0.6867,
+   1.0
+  ],
+  "roughness": 0.38,
+  "metallic": 0.35,
+  "surface": 2,
+  "averageAlbedo": [
+   0.6445,
+   0.6654,
+   0.6867
+  ]
+ },
+ "bld_seam_ash": {
+  "baseColor": [
+   0.2705,
+   0.2961,
+   0.3231,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.3,
+  "surface": 2,
+  "averageAlbedo": [
+   0.2705,
+   0.2961,
+   0.3231
+  ]
+ },
+ "bld_seam_dark": {
+  "baseColor": [
+   0.0144,
+   0.0168,
+   0.0194,
+   1.0
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0144,
+   0.0168,
+   0.0194
+  ]
+ },
+ "bld_panel_ash": {
+  "baseColor": [
+   0.4735,
+   0.5029,
+   0.5395,
+   1.0
+  ],
+  "roughness": 0.36,
+  "metallic": 0.45,
+  "surface": 2,
+  "averageAlbedo": [
+   0.4735,
+   0.5029,
+   0.5395
+  ]
+ },
+ "bld_bronze": {
+  "baseColor": [
+   0.2346,
+   0.1651,
+   0.117,
+   1.0
+  ],
+  "roughness": 0.4,
+  "metallic": 0.55,
+  "surface": 2,
+  "averageAlbedo": [
+   0.2346,
+   0.1651,
+   0.117
+  ]
+ },
+ "bld_bronze_skin": {
+  "baseColor": [
+   0.063,
+   0.0595,
+   0.0513,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.4,
+  "surface": 2,
+  "averageAlbedo": [
+   0.063,
+   0.0595,
+   0.0513
+  ]
+ },
+ "bld_pale_front": {
+  "baseColor": [
+   0.521,
+   0.6308,
+   0.6584,
+   1.0
+  ],
+  "roughness": 0.08,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.521,
+   0.6308,
+   0.6584
+  ]
+ },
+ "bld_seam": {
+  "baseColor": [
+   0.2542,
+   0.2747,
+   0.2918,
+   1.0
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.2542,
+   0.2747,
+   0.2918
+  ]
+ },
+ "bld_panel_grey": {
+  "baseColor": [
+   0.2582,
+   0.2831,
+   0.3095,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.2582,
+   0.2831,
+   0.3095
+  ]
+ },
+ "bld_panel_charcoal": {
+  "baseColor": [
+   0.0423,
+   0.0467,
+   0.0529,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0423,
+   0.0467,
+   0.0529
+  ]
+ },
+ "bld_panel_red": {
+  "baseColor": [
+   0.3663,
+   0.0242,
+   0.0194,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.3663,
+   0.0242,
+   0.0194
+  ]
+ },
+ "bld_panel_yellow": {
+  "baseColor": [
+   0.7379,
+   0.3613,
+   0.0595,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.7379,
+   0.3613,
+   0.0595
+  ]
+ },
+ "bld_panel_blue": {
+  "baseColor": [
+   0.0284,
+   0.1119,
+   0.3419,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0284,
+   0.1119,
+   0.3419
+  ]
+ },
+ "bld_panel_slate": {
+  "baseColor": [
+   0.0452,
+   0.063,
+   0.0762,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0452,
+   0.063,
+   0.0762
+  ]
+ },
+ "bld_panel_oxblood": {
+  "baseColor": [
+   0.0685,
+   0.0242,
+   0.0194,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.25,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0685,
+   0.0242,
+   0.0194
+  ]
+ },
+ "bld_front_teal": {
+  "baseColor": [
+   0.0168,
+   0.063,
+   0.0723,
+   1.0
+  ],
+  "roughness": 0.1,
+  "metallic": 0.25,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0168,
+   0.063,
+   0.0723
+  ]
+ },
+ "bld_base_brown": {
+  "baseColor": [
+   0.1022,
+   0.0723,
+   0.0578,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.1022,
+   0.0723,
+   0.0578
+  ]
+ },
+ "bld_front_dark": {
+  "baseColor": [
+   0.0116,
+   0.0194,
+   0.0212,
+   1.0
+  ],
+  "roughness": 0.05,
+  "metallic": 0.55,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0116,
+   0.0194,
+   0.0212
+  ]
+ },
+ "bld_front_sky": {
+  "baseColor": [
+   0.107,
+   0.2384,
+   0.3515,
+   1.0
+  ],
+  "roughness": 0.05,
+  "metallic": 0.6,
+  "surface": 2,
+  "averageAlbedo": [
+   0.107,
+   0.2384,
+   0.3515
+  ]
+ },
+ "bld_panel_teal": {
+  "baseColor": [
+   0.107,
+   0.2122,
+   0.2384,
+   1.0
+  ],
+  "roughness": 0.35,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.107,
+   0.2122,
+   0.2384
+  ]
+ },
+ "bld_louver": {
+  "baseColor": [
+   0.1683,
+   0.1912,
+   0.2086,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.3,
+  "surface": 2,
+  "averageAlbedo": [
+   0.1683,
+   0.1912,
+   0.2086
+  ]
+ },
+ "bld_steel": {
+  "baseColor": [
+   0.6724,
+   0.6939,
+   0.7084,
+   1.0
+  ],
+  "roughness": 0.24,
+  "metallic": 0.95,
+  "surface": 2,
+  "averageAlbedo": [
+   0.6724,
+   0.6939,
+   0.7084
+  ]
+ },
+ "bld_glass_dark": {
+  "baseColor": [
+   0.011,
+   0.016,
+   0.0194,
+   1.0
+  ],
+  "roughness": 0.06,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.011,
+   0.016,
+   0.0194
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_umber": {
+  "baseColor": [
+   0.0232,
+   0.013,
+   0.0091,
+   1.0
+  ],
+  "roughness": 0.06,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0232,
+   0.013,
+   0.0091
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_bronze": {
+  "baseColor": [
+   0.36,
+   0.25,
+   0.17,
+   0.16
+  ],
+  "roughness": 0.03,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.1022,
+   0.0545,
+   0.0343
+  ],
+  "flags": [
+   "glass"
+  ]
+ },
+ "bld_glass_teal": {
+  "baseColor": [
+   0.0242,
+   0.0723,
+   0.0823,
+   1.0
+  ],
+  "roughness": 0.06,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0242,
+   0.0723,
+   0.0823
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_aqua": {
+  "baseColor": [
+   0.0685,
+   0.2423,
+   0.2961,
+   1.0
+  ],
+  "roughness": 0.06,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0685,
+   0.2423,
+   0.2961
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_sky": {
+  "baseColor": [
+   0.063,
+   0.1812,
+   0.3231,
+   1.0
+  ],
+  "roughness": 0.04,
+  "metallic": 0.55,
+  "surface": 4,
+  "averageAlbedo": [
+   0.063,
+   0.1812,
+   0.3231
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_sky2": {
+  "baseColor": [
+   0.0331,
+   0.1046,
+   0.1946,
+   1.0
+  ],
+  "roughness": 0.04,
+  "metallic": 0.55,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0331,
+   0.1046,
+   0.1946
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_sky3": {
+  "baseColor": [
+   0.2747,
+   0.4342,
+   0.5271,
+   1.0
+  ],
+  "roughness": 0.07,
+  "metallic": 0.4,
+  "surface": 4,
+  "averageAlbedo": [
+   0.2747,
+   0.4342,
+   0.5271
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_blue": {
+  "baseColor": [
+   0.0212,
+   0.0513,
+   0.1022,
+   1.0
+  ],
+  "roughness": 0.06,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0212,
+   0.0513,
+   0.1022
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_pale": {
+  "baseColor": [
+   0.2016,
+   0.3278,
+   0.3515,
+   1.0
+  ],
+  "roughness": 0.12,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.2016,
+   0.3278,
+   0.3515
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "bld_glass_room": {
+  "baseColor": [
+   0.0232,
+   0.0273,
+   0.0273,
+   1.0
+  ],
+  "roughness": 0.07,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0232,
+   0.0273,
+   0.0273
+  ],
+  "flags": [
+   "noSnow"
+  ],
+  "emissive": [
+   0.34,
+   0.31,
+   0.25
+  ]
+ },
+ "bld_glass_room_teal": {
+  "baseColor": [
+   0.0242,
+   0.0723,
+   0.0823,
+   1.0
+  ],
+  "roughness": 0.07,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0242,
+   0.0723,
+   0.0823
+  ],
+  "flags": [
+   "noSnow"
+  ],
+  "emissive": [
+   0.24,
+   0.3,
+   0.28
+  ]
+ },
+ "bld_glass_lit": {
+  "baseColor": [
+   0.0685,
+   0.0561,
+   0.0395,
+   1.0
+  ],
+  "roughness": 0.1,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.0685,
+   0.0561,
+   0.0395
+  ],
+  "flags": [
+   "noSnow",
+   "metricUV"
+  ],
+  "emissive": [
+   1.5,
+   1.17,
+   0.755
+  ],
+  "emissiveMap": "curtain_folds_albedo",
+  "tileSize": 1.6
+ },
+ "bld_blind": {
+  "baseColor": [
+   0.659,
+   0.622,
+   0.528,
+   1.0
+  ],
+  "roughness": 0.35,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.4851,
+   0.4564,
+   0.3813
+  ],
+  "flags": [
+   "noSnow",
+   "metricUV"
+  ],
+  "albedo": "blind_slats_albedo",
+  "tileSize": 1.28
+ },
+ "bld_glass_blind": {
+  "baseColor": [
+   0.793,
+   0.753,
+   0.632,
+   0.93
+  ],
+  "roughness": 0.05,
+  "metallic": 0.0,
+  "surface": 4,
+  "averageAlbedo": [
+   0.5841,
+   0.552,
+   0.4564
+  ],
+  "flags": [
+   "glass",
+   "metricUV"
+  ],
+  "albedo": "blind_slats_albedo",
+  "tileSize": 1.28
+ },
+ "bld_slate_purple": {
+  "baseColor": [
+   0.1559,
+   0.1022,
+   0.1221,
+   1.0
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.1559,
+   0.1022,
+   0.1221
+  ]
+ },
+ "bld_slate_green": {
+  "baseColor": [
+   0.2705,
+   0.3231,
+   0.2874,
+   1.0
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.2705,
+   0.3231,
+   0.2874
+  ]
+ },
+ "bld_granite_pink": {
+  "albedo": "granite_grey_albedo",
+  "normal": "granite_grey_normal",
+  "orm": "granite_grey_orm",
+  "tileSize": 1.2,
+  "baseColor": [
+   1.0,
+   0.85,
+   0.76,
+   1.0
+  ],
+  "averageAlbedo": [
+   0.344,
+   0.284,
+   0.246
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0
+ },
+ "bld_rust": {
+  "baseColor": [
+   0.1119,
+   0.0284,
+   0.0185,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.1119,
+   0.0284,
+   0.0185
+  ]
+ },
+ "bld_frame_brown": {
+  "baseColor": [
+   0.0529,
+   0.0296,
+   0.0232,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.3,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0529,
+   0.0296,
+   0.0232
+  ]
+ },
+ "bld_copper": {
+  "baseColor": [
+   0.4342,
+   0.1651,
+   0.0704,
+   1.0
+  ],
+  "roughness": 0.34,
+  "metallic": 0.65,
+  "surface": 2,
+  "averageAlbedo": [
+   0.4342,
+   0.1651,
+   0.0704
+  ]
+ },
+ "bld_leaded": {
+  "baseColor": [
+   0.0194,
+   0.0242,
+   0.0331,
+   1.0
+  ],
+  "roughness": 0.1,
+  "metallic": 0.15,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0194,
+   0.0242,
+   0.0331
+  ]
+ },
+ "bld_curb_cream": {
+  "baseColor": [
+   0.624,
+   0.5711,
+   0.4793,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.624,
+   0.5711,
+   0.4793
+  ]
+ },
+ "bld_sign_dark": {
+  "baseColor": [
+   0.0232,
+   0.0194,
+   0.016,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.6,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0232,
+   0.0194,
+   0.016
+  ]
+ },
+ "bld_sign_white": {
+  "baseColor": [
+   0.8469,
+   0.8469,
+   0.8228,
+   1.0
+  ],
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.8469,
+   0.8469,
+   0.8228
+  ]
+ },
+ "bld_sign_gold": {
+  "baseColor": [
+   0.4793,
+   0.2874,
+   0.0497,
+   1.0
+  ],
+  "roughness": 0.35,
+  "metallic": 0.8,
+  "surface": 2,
+  "averageAlbedo": [
+   0.4793,
+   0.2874,
+   0.0497
+  ]
+ },
+ "bld_sign_red": {
+  "baseColor": [
+   0.5776,
+   0.0052,
+   0.0273,
+   1.0
+  ],
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.5776,
+   0.0052,
+   0.0273
+  ]
+ },
+ "bld_awning_red": {
+  "baseColor": [
+   0.3763,
+   0.0123,
+   0.016,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 10,
+  "averageAlbedo": [
+   0.3763,
+   0.0123,
+   0.016
+  ]
+ },
+ "bld_crane_yellow": {
+  "baseColor": [
+   0.7913,
+   0.4452,
+   0.0144,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.7913,
+   0.4452,
+   0.0144
+  ]
+ },
+ "bld_board_white": {
+  "baseColor": [
+   0.7913,
+   0.8148,
+   0.8228,
+   1.0
+  ],
+  "roughness": 0.28,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.7913,
+   0.8148,
+   0.8228
+  ]
+ },
+ "bld_board_kick": {
+  "baseColor": [
+   0.1144,
+   0.3968,
+   0.6724,
+   1.0
+  ],
+  "roughness": 0.32,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.1144,
+   0.3968,
+   0.6724
+  ]
+ },
+ "bld_board_cap": {
+  "baseColor": [
+   0.0123,
+   0.0482,
+   0.2346,
+   1.0
+  ],
+  "roughness": 0.32,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.0123,
+   0.0482,
+   0.2346
+  ]
+ },
+ "bld_arena_red": {
+  "baseColor": [
+   0.1274,
+   0.0144,
+   0.0123,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.1274,
+   0.0144,
+   0.0123
+  ]
+ },
+ "bld_arena_black": {
+  "baseColor": [
+   0.0086,
+   0.0091,
+   0.0103,
+   1.0
+  ],
+  "roughness": 0.55,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.0086,
+   0.0091,
+   0.0103
+  ]
+ },
+ "bld_arena_olive": {
+  "baseColor": [
+   0.1559,
+   0.147,
+   0.0423,
+   1.0
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "surface": 2,
+  "averageAlbedo": [
+   0.1559,
+   0.147,
+   0.0423
+  ]
+ },
+ "bld_arena_floor": {
+  "baseColor": [
+   0.107,
+   0.1119,
+   0.1095,
+   1.0
+  ],
+  "roughness": 0.72,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.107,
+   0.1119,
+   0.1095
+  ]
+ },
+ "bld_arena_step": {
+  "baseColor": [
+   0.2016,
+   0.2086,
+   0.1981,
+   1.0
+  ],
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.2016,
+   0.2086,
+   0.1981
+  ]
+ },
+ "bld_arena_white": {
+  "baseColor": [
+   0.6724,
+   0.6654,
+   0.6105,
+   1.0
+  ],
+  "roughness": 0.65,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.6724,
+   0.6654,
+   0.6105
+  ]
+ },
+ "bld_arena_grey": {
+  "baseColor": [
+   0.2705,
+   0.2831,
+   0.2874,
+   1.0
+  ],
+  "roughness": 0.65,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.2705,
+   0.2831,
+   0.2874
+  ]
+ },
+ "bld_arena_dark": {
+  "baseColor": [
+   0.0482,
+   0.0529,
+   0.0578,
+   1.0
+  ],
+  "roughness": 0.65,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.0482,
+   0.0529,
+   0.0578
+  ]
+ },
+ "bld_siding": {
+  "baseColor": [
+   0.3663,
+   0.4072,
+   0.3372,
+   1.0
+  ],
+  "roughness": 0.45,
+  "metallic": 0.2,
+  "surface": 2,
+  "averageAlbedo": [
+   0.3663,
+   0.4072,
+   0.3372
+  ]
+ },
+ "bld_terracotta": {
+  "baseColor": [
+   0.6105,
+   0.5149,
+   0.3231,
+   1.0
+  ],
+  "roughness": 0.72,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.6105,
+   0.5149,
+   0.3231
+  ]
+ },
+ "bld_terracotta_dark": {
+  "baseColor": [
+   0.3515,
+   0.2705,
+   0.1413,
+   1.0
+  ],
+  "roughness": 0.78,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.3515,
+   0.2705,
+   0.1413
+  ]
+ },
+ "bld_gold": {
+  "baseColor": [
+   0.4621,
+   0.2542,
+   0.0452,
+   1.0
+  ],
+  "roughness": 0.32,
+  "metallic": 0.85,
+  "surface": 2,
+  "averageAlbedo": [
+   0.4621,
+   0.2542,
+   0.0452
+  ]
+ },
+ "bld_lamp_arena": {
+  "baseColor": [
+   0.9047,
+   0.9047,
+   0.8714,
+   1.0
+  ],
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.9047,
+   0.9047,
+   0.8714
+  ],
+  "emissive": [
+   15.0,
+   14.7,
+   13.8
+  ]
+ },
+ "bld_led_white": {
+  "baseColor": [
+   0.0513,
+   0.0545,
+   0.0578,
+   1.0
+  ],
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.0513,
+   0.0545,
+   0.0578
+  ],
+  "emissive": [
+   3.4,
+   3.4,
+   3.3
+  ]
+ },
+ "bld_led_amber": {
+  "baseColor": [
+   0.0513,
+   0.0296,
+   0.0037,
+   1.0
+  ],
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.0513,
+   0.0296,
+   0.0037
+  ],
+  "emissive": [
+   4.2,
+   2.3,
+   0.25
+  ]
+ },
+ "bld_led_red": {
+  "baseColor": [
+   0.0513,
+   0.0052,
+   0.0052,
+   1.0
+  ],
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.0513,
+   0.0052,
+   0.0052
+  ],
+  "emissive": [
+   4.0,
+   0.22,
+   0.16
+  ]
+ },
+ "bld_led_screen": {
+  "baseColor": [
+   0.0033,
+   0.0037,
+   0.0052,
+   1.0
+  ],
+  "roughness": 0.35,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.0033,
+   0.0037,
+   0.0052
+  ],
+  "emissive": [
+   0.05,
+   0.055,
+   0.075
+  ]
+ },
+ "bld_led_crimson": {
+  "baseColor": [
+   0.0296,
+   0.0024,
+   0.0024,
+   1.0
+  ],
+  "roughness": 0.35,
+  "metallic": 0.0,
+  "surface": 14,
+  "averageAlbedo": [
+   0.0296,
+   0.0024,
+   0.0024
+  ],
+  "emissive": [
+   1.1,
+   0.05,
+   0.07
+  ]
+ },
+ "bld_garage_dark": {
+  "baseColor": [
+   0.006,
+   0.0065,
+   0.007,
+   1.0
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "surface": 0,
+  "averageAlbedo": [
+   0.006,
+   0.0065,
+   0.007
+  ]
+ },
+ "bld_mural_f2c14e": {
+  "baseColor": [
+   0.8879,
+   0.5333,
+   0.0762,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.8879,
+   0.5333,
+   0.0762
+  ]
+ },
+ "bld_mural_f78154": {
+  "baseColor": [
+   0.9301,
+   0.2195,
+   0.0887,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.9301,
+   0.2195,
+   0.0887
+  ]
+ },
+ "bld_mural_5fad56": {
+  "baseColor": [
+   0.1144,
+   0.4179,
+   0.0931,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.1144,
+   0.4179,
+   0.0931
+  ]
+ },
+ "bld_mural_4d9078": {
+  "baseColor": [
+   0.0742,
+   0.2789,
+   0.1878,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.0742,
+   0.2789,
+   0.1878
+  ]
+ },
+ "bld_mural_b4436c": {
+  "baseColor": [
+   0.4564,
+   0.0561,
+   0.15,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.4564,
+   0.0561,
+   0.15
+  ]
+ },
+ "bld_mural_2b4570": {
+  "baseColor": [
+   0.0242,
+   0.0595,
+   0.162,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.0242,
+   0.0595,
+   0.162
+  ]
+ },
+ "bld_mural_efe6d5": {
+  "baseColor": [
+   0.8632,
+   0.7913,
+   0.6654,
+   1.0
+  ],
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "surface": 1,
+  "averageAlbedo": [
+   0.8632,
+   0.7913,
+   0.6654
+  ]
+ }
+}

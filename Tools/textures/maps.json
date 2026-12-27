@@ -1,0 +1,1887 @@
+{
+ "brick_grey_glazed": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00146,
+  "average": [
+   0.5008,
+   0.5037,
+   0.4781
+  ],
+  "alpha": false,
+  "rough": 0.463,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Bricks092"
+  ]
+ },
+ "brick_red": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00806,
+  "average": [
+   0.2665,
+   0.133,
+   0.0994
+  ],
+  "alpha": false,
+  "rough": 0.846,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:red_brick",
+   "ph:red_brick_03"
+  ]
+ },
+ "brick_tan": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.0055,
+  "average": [
+   0.417,
+   0.2688,
+   0.1699
+  ],
+  "alpha": false,
+  "rough": 0.833,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:brick_wall_10"
+  ]
+ },
+ "brick_buff": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00554,
+  "average": [
+   0.4914,
+   0.3939,
+   0.2578
+  ],
+  "alpha": false,
+  "rough": 0.833,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:brick_wall_10"
+  ]
+ },
+ "brick_dark": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00539,
+  "average": [
+   0.1185,
+   0.0804,
+   0.0623
+  ],
+  "alpha": false,
+  "rough": 0.666,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:brick_wall_10"
+  ]
+ },
+ "brick_striped": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.0058,
+  "average": [
+   0.4977,
+   0.2837,
+   0.1404
+  ],
+  "alpha": false,
+  "rough": 0.836,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:brick_wall_10"
+  ]
+ },
+ "concrete_aggregate": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4299,
+   0.4153,
+   0.3919
+  ],
+  "alpha": false,
+  "rough": 0.86,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Concrete025"
+  ]
+ },
+ "concrete_panel": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4134,
+   0.399,
+   0.3762
+  ],
+  "alpha": false,
+  "rough": 0.856,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Concrete025"
+  ]
+ },
+ "concrete_smooth": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4647,
+   0.4477,
+   0.4132
+  ],
+  "alpha": false,
+  "rough": 0.78,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Concrete034"
+  ]
+ },
+ "concrete_board": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4195,
+   0.3916,
+   0.3395
+  ],
+  "alpha": false,
+  "rough": 0.84,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Concrete034",
+   "ph:oak_veneer_01"
+  ]
+ },
+ "limestone": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4705,
+   0.436,
+   0.3742
+  ],
+  "alpha": false,
+  "rough": 0.799,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "granite_grey": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3444,
+   0.3344,
+   0.3236
+  ],
+  "alpha": false,
+  "rough": 0.66,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Granite002A"
+  ]
+ },
+ "granite_dark": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.066,
+   0.066,
+   0.0698
+  ],
+  "alpha": false,
+  "rough": 0.24,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Granite002A"
+  ]
+ },
+ "terracotta_panel": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3476,
+   0.1234,
+   0.0654
+  ],
+  "alpha": false,
+  "rough": 0.723,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "metal_panel": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.9408,
+   0.9408,
+   0.9408
+  ],
+  "alpha": false,
+  "rough": 0.931,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "stucco_cream": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.6649,
+   0.5898,
+   0.455
+  ],
+  "alpha": false,
+  "rough": 0.91,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "roof_membrane": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4472,
+   0.4472,
+   0.4367
+  ],
+  "alpha": false,
+  "rough": 0.719,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "roof_gravel": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.2525,
+   0.2465,
+   0.2315
+  ],
+  "alpha": false,
+  "rough": 0.88,
+  "bytes": 2103552,
+  "size": 1024,
+  "sources": [
+   "acg:Gravel035"
+  ]
+ },
+ "roof_shingle": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.058,
+   0.0541,
+   0.048
+  ],
+  "alpha": false,
+  "rough": 0.904,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "roof_slate": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0948,
+   0.1021,
+   0.1106
+  ],
+  "alpha": false,
+  "rough": 0.68,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "roof_copper": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.2181,
+   0.3561,
+   0.2939
+  ],
+  "alpha": false,
+  "rough": 0.66,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Metal058C"
+  ]
+ },
+ "asphalt": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00538,
+  "average": [
+   0.0552,
+   0.0548,
+   0.054
+  ],
+  "alpha": false,
+  "rough": 0.859,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:asphalt_04",
+   "ph:asphalt_track"
+  ]
+ },
+ "asphalt_worn": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.01022,
+  "average": [
+   0.1208,
+   0.1185,
+   0.1109
+  ],
+  "alpha": false,
+  "rough": 0.9,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:asphalt_04"
+  ]
+ },
+ "road_marking_white": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5951,
+   0.5909,
+   0.5597
+  ],
+  "alpha": false,
+  "rough": 0.63,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:asphalt_pit_lane"
+  ]
+ },
+ "road_marking_yellow": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5587,
+   0.3115,
+   0.0336
+  ],
+  "alpha": false,
+  "rough": 0.63,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:asphalt_pit_lane"
+  ]
+ },
+ "concrete_sidewalk": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00878,
+  "average": [
+   0.303,
+   0.2912,
+   0.2671
+  ],
+  "alpha": false,
+  "rough": 0.872,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:brushed_concrete_03",
+   "ph:concrete_floor_02"
+  ]
+ },
+ "brick_paver_red": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.01026,
+  "average": [
+   0.1844,
+   0.089,
+   0.0666
+  ],
+  "alpha": false,
+  "rough": 0.832,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:double_brick_floor"
+  ]
+ },
+ "paver_grey": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00516,
+  "average": [
+   0.2941,
+   0.2891,
+   0.2755
+  ],
+  "alpha": false,
+  "rough": 0.845,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Concrete025"
+  ]
+ },
+ "granite_curb": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.0092,
+  "average": [
+   0.2198,
+   0.2156,
+   0.2077
+  ],
+  "alpha": false,
+  "rough": 0.797,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Granite002A"
+  ]
+ },
+ "tactile_yellow": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5439,
+   0.3237,
+   0.0357
+  ],
+  "alpha": false,
+  "rough": 0.69,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "grass_lawn": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.02897,
+  "average": [
+   0.1344,
+   0.1377,
+   0.0505
+  ],
+  "alpha": false,
+  "rough": 0.853,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Grass004",
+   "acg:Ground103"
+  ]
+ },
+ "mulch": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00883,
+  "average": [
+   0.0916,
+   0.0508,
+   0.0331
+  ],
+  "alpha": false,
+  "rough": 0.93,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Ground048"
+  ]
+ },
+ "dirt": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.02698,
+  "average": [
+   0.1493,
+   0.1103,
+   0.0724
+  ],
+  "alpha": false,
+  "rough": 0.928,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Ground103"
+  ]
+ },
+ "gravel_ballast": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.02353,
+  "average": [
+   0.1606,
+   0.152,
+   0.1392
+  ],
+  "alpha": false,
+  "rough": 0.9,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:gravel_stones"
+  ]
+ },
+ "turf_field": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.0056,
+  "average": [
+   0.0433,
+   0.0941,
+   0.0266
+  ],
+  "alpha": false,
+  "rough": 0.758,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": []
+ },
+ "track_rubber": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.2154,
+   0.054,
+   0.0389
+  ],
+  "alpha": false,
+  "rough": 0.91,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:rubberized_track"
+  ]
+ },
+ "rail_steel": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.1733,
+   0.1202,
+   0.0906
+  ],
+  "alpha": false,
+  "rough": 0.662,
+  "bytes": 674048,
+  "size": 512,
+  "sources": []
+ },
+ "tie_wood": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0745,
+   0.0583,
+   0.0465
+  ],
+  "alpha": false,
+  "rough": 0.872,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Wood006"
+  ]
+ },
+ "paint": {
+  "files": [
+   "normal",
+   "orm"
+  ],
+  "rough": 0.929,
+  "bytes": 512768,
+  "size": 512,
+  "sources": []
+ },
+ "plastic": {
+  "files": [
+   "normal",
+   "orm"
+  ],
+  "rough": 0.939,
+  "bytes": 512768,
+  "size": 512,
+  "sources": []
+ },
+ "metal_brushed": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.6014,
+   0.5937,
+   0.5783
+  ],
+  "alpha": false,
+  "rough": 0.3,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "metal_galvanized": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5061,
+   0.5163,
+   0.5265
+  ],
+  "alpha": false,
+  "rough": 0.499,
+  "bytes": 674048,
+  "size": 512,
+  "sources": []
+ },
+ "fabric": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5003,
+   0.4956,
+   0.4999
+  ],
+  "alpha": false,
+  "rough": 0.93,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Fabric066"
+  ]
+ },
+ "leather": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4987,
+   0.4994,
+   0.5006
+  ],
+  "alpha": false,
+  "rough": 0.871,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:brown_leather"
+  ]
+ },
+ "wood_oak": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4196,
+   0.2687,
+   0.1422
+  ],
+  "alpha": false,
+  "rough": 0.46,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:red_oak_veneer"
+  ]
+ },
+ "wood_dark": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0978,
+   0.052,
+   0.0301
+  ],
+  "alpha": false,
+  "rough": 0.42,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:american_walnut_veneer"
+  ]
+ },
+ "wood_ply": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5593,
+   0.4144,
+   0.2556
+  ],
+  "alpha": false,
+  "rough": 0.52,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:white_maple_veneer"
+  ]
+ },
+ "cardboard": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3899,
+   0.2618,
+   0.1503
+  ],
+  "alpha": false,
+  "rough": 0.9,
+  "bytes": 674048,
+  "size": 512,
+  "sources": [
+   "acg:Cardboard002"
+  ]
+ },
+ "snow": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.04137,
+  "average": [
+   0.8148,
+   0.8372,
+   0.9223
+  ],
+  "alpha": false,
+  "rough": 0.86,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:snow_02"
+  ]
+ },
+ "ice_blue": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.4808,
+   0.6677,
+   0.7662
+  ],
+  "alpha": false,
+  "rough": 0.117,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "ice_frost": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.6801,
+   0.7836,
+   0.8337
+  ],
+  "alpha": false,
+  "rough": 0.482,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "water": {
+  "files": [
+   "normal"
+  ],
+  "bytes": 351488,
+  "size": 512,
+  "sources": []
+ },
+ "drywall": {
+  "files": [
+   "normal",
+   "orm"
+  ],
+  "rough": 0.9,
+  "bytes": 2029312,
+  "size": 1024,
+  "sources": []
+ },
+ "plaster_cream": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.6973,
+   0.6306,
+   0.4827
+  ],
+  "alpha": false,
+  "rough": 0.78,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "cmu_painted": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00406,
+  "average": [
+   0.6906,
+   0.6756,
+   0.6309
+  ],
+  "alpha": false,
+  "rough": 0.565,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Concrete025"
+  ]
+ },
+ "wood_panel_oak": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3715,
+   0.2364,
+   0.1241
+  ],
+  "alpha": false,
+  "rough": 0.42,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:oak_veneer_01"
+  ]
+ },
+ "wood_panel_walnut": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.128,
+   0.0682,
+   0.039
+  ],
+  "alpha": false,
+  "rough": 0.38,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:walnut_veneer"
+  ]
+ },
+ "tile_white": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.7504,
+   0.7485,
+   0.7292
+  ],
+  "alpha": false,
+  "rough": 0.149,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "tile_subway": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.7581,
+   0.749,
+   0.725
+  ],
+  "alpha": false,
+  "rough": 0.163,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "acoustic_tile": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.7312,
+   0.7291,
+   0.7075
+  ],
+  "alpha": false,
+  "rough": 0.908,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": []
+ },
+ "ceiling_exposed": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3151,
+   0.3151,
+   0.3082
+  ],
+  "alpha": false,
+  "rough": 0.7,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "terrazzo_light": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5079,
+   0.4652,
+   0.4225
+  ],
+  "alpha": false,
+  "rough": 0.201,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Terrazzo012"
+  ]
+ },
+ "terrazzo_dark": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0922,
+   0.0887,
+   0.0889
+  ],
+  "alpha": false,
+  "rough": 0.181,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Terrazzo003"
+  ]
+ },
+ "vct_beige": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5521,
+   0.495,
+   0.3773
+  ],
+  "alpha": false,
+  "rough": 0.271,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": []
+ },
+ "vct_grey": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.374,
+   0.3848,
+   0.3892
+  ],
+  "alpha": false,
+  "rough": 0.272,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "carpet": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00271,
+  "average": [
+   0.4507,
+   0.4507,
+   0.4507
+  ],
+  "alpha": false,
+  "rough": 0.97,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "acg:Carpet012"
+  ]
+ },
+ "wood_floor_maple": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5606,
+   0.3817,
+   0.2024
+  ],
+  "alpha": false,
+  "rough": 0.202,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:white_maple_veneer"
+  ]
+ },
+ "wood_floor_oak": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3736,
+   0.2239,
+   0.1118
+  ],
+  "alpha": false,
+  "rough": 0.322,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:red_oak_veneer"
+  ]
+ },
+ "rubber_floor": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0254,
+   0.027,
+   0.0287
+  ],
+  "alpha": false,
+  "rough": 0.86,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Rubber001"
+  ]
+ },
+ "concrete_polished": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.2963,
+   0.2887,
+   0.271
+  ],
+  "alpha": false,
+  "rough": 0.24,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Concrete020"
+  ]
+ },
+ "marble_light": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.688,
+   0.683,
+   0.6695
+  ],
+  "alpha": false,
+  "rough": 0.132,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "sandstone_buff": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.712,
+   0.5101,
+   0.2666
+  ],
+  "alpha": false,
+  "rough": 0.816,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "bark_grey": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.1743,
+   0.1577,
+   0.1328
+  ],
+  "alpha": false,
+  "rough": 0.897,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Bark002"
+  ]
+ },
+ "bark_brown": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.1275,
+   0.0939,
+   0.0694
+  ],
+  "alpha": false,
+  "rough": 0.88,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:pine_bark"
+  ]
+ },
+ "leaves_maple": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.368,
+   0.1229,
+   0.0282
+  ],
+  "alpha": true,
+  "rough": 0.777,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "leaves_oak": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.2152,
+   0.1078,
+   0.043
+  ],
+  "alpha": true,
+  "rough": 0.781,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "leaves_elm": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.3256,
+   0.2666,
+   0.0478
+  ],
+  "alpha": true,
+  "rough": 0.779,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "leaves_locust": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.442,
+   0.325,
+   0.0391
+  ],
+  "alpha": true,
+  "rough": 0.748,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "needles_pine": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0448,
+   0.0783,
+   0.0325
+  ],
+  "alpha": true,
+  "rough": 0.729,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "leaves_hedge": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.0352,
+   0.071,
+   0.0252
+  ],
+  "alpha": true,
+  "rough": 0.419,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "ivy": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.1024,
+   0.0786,
+   0.0251
+  ],
+  "alpha": true,
+  "rough": 0.397,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "book_spines": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.1941,
+   0.1576,
+   0.1363
+  ],
+  "alpha": false,
+  "rough": 0.705,
+  "bytes": 4530176,
+  "size": 2048,
+  "sources": []
+ },
+ "screen": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   0.0753,
+   0.1023,
+   0.1557
+  ],
+  "alpha": false,
+  "bytes": 395264,
+  "size": [
+   1024,
+   640
+  ],
+  "sources": []
+ },
+ "prop_posters": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   0.3406,
+   0.2412,
+   0.1868
+  ],
+  "alpha": false,
+  "bytes": 3739392,
+  "size": [
+   2048,
+   3072
+  ],
+  "sources": []
+ },
+ "prop_posters_b": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   0.3901,
+   0.3302,
+   0.3008
+  ],
+  "alpha": false,
+  "bytes": 3739392,
+  "size": [
+   2048,
+   3072
+  ],
+  "sources": []
+ },
+ "world_bus_lane_red": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00952,
+  "average": [
+   0.1973,
+   0.065,
+   0.0497
+  ],
+  "alpha": false,
+  "rough": 0.806,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:asphalt_02"
+  ]
+ },
+ "world_bike_green": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00947,
+  "average": [
+   0.0671,
+   0.1882,
+   0.0954
+  ],
+  "alpha": false,
+  "rough": 0.806,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:asphalt_02"
+  ]
+ },
+ "brick_paver_herringbone": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.01005,
+  "average": [
+   0.1831,
+   0.0885,
+   0.0665
+  ],
+  "alpha": false,
+  "rough": 0.832,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:double_brick_floor"
+  ]
+ },
+ "world_brick_tile_dark": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.01004,
+  "average": [
+   0.0879,
+   0.0491,
+   0.037
+  ],
+  "alpha": false,
+  "rough": 0.832,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:double_brick_floor"
+  ]
+ },
+ "world_paver_dark": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00594,
+  "average": [
+   0.0878,
+   0.0878,
+   0.0899
+  ],
+  "alpha": false,
+  "rough": 0.832,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:brick_pavement_04"
+  ]
+ },
+ "world_paver_light": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00587,
+  "average": [
+   0.3509,
+   0.3359,
+   0.3007
+  ],
+  "alpha": false,
+  "rough": 0.832,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:brick_pavement_04"
+  ]
+ },
+ "cobblestone": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.03859,
+  "average": [
+   0.2245,
+   0.2078,
+   0.1827
+  ],
+  "alpha": false,
+  "rough": 0.759,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:cobblestone_floor_08"
+  ]
+ },
+ "granite_setts": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00526,
+  "average": [
+   0.1741,
+   0.1616,
+   0.1458
+  ],
+  "alpha": false,
+  "rough": 0.8,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:cobblestone_pavement"
+  ]
+ },
+ "world_turf_clay": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.01966,
+  "average": [
+   0.2613,
+   0.1122,
+   0.0564
+  ],
+  "alpha": false,
+  "rough": 0.94,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "acg:Ground103"
+  ]
+ },
+ "world_sand": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.02644,
+  "average": [
+   0.4289,
+   0.3449,
+   0.2362
+  ],
+  "alpha": false,
+  "rough": 0.95,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": [
+   "ph:playground_sand"
+  ]
+ },
+ "world_gravel_path": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00892,
+  "average": [
+   0.2984,
+   0.2613,
+   0.201
+  ],
+  "alpha": false,
+  "rough": 0.92,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": [
+   "ph:gravel_floor_02"
+  ]
+ },
+ "world_court": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.9189,
+   0.9189,
+   0.9189
+  ],
+  "alpha": false,
+  "rough": 0.78,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "ice_rink": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "relief": 0.00182,
+  "average": [
+   0.6511,
+   0.7413,
+   0.7724
+  ],
+  "alpha": false,
+  "rough": 0.107,
+  "bytes": 10596096,
+  "size": 2048,
+  "sources": []
+ },
+ "signs": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "alpha": true,
+  "bytes": 4992256,
+  "size": [
+   2048,
+   4096
+  ],
+  "sources": []
+ },
+ "resin_floor": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.8043,
+   0.8043,
+   0.8043
+  ],
+  "alpha": false,
+  "rough": 0.242,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ },
+ "screen_storm": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   0.2682,
+   0.1993,
+   0.1734
+  ],
+  "alpha": false,
+  "bytes": 353792,
+  "size": [
+   1024,
+   576
+  ],
+  "sources": []
+ },
+ "blind_slats": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   0.7365,
+   0.7329,
+   0.7219
+  ],
+  "alpha": false,
+  "bytes": 629248,
+  "size": 1024,
+  "sources": []
+ },
+ "curtain_folds": {
+  "files": [
+   "albedo"
+  ],
+  "average": [
+   0.7669,
+   0.7525,
+   0.7281
+  ],
+  "alpha": false,
+  "bytes": 629248,
+  "size": 1024,
+  "sources": []
+ },
+ "metal_ribbed": {
+  "files": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "average": [
+   0.5408,
+   0.5408,
+   0.5408
+  ],
+  "alpha": false,
+  "rough": 0.923,
+  "bytes": 2658560,
+  "size": 1024,
+  "sources": []
+ }
+}

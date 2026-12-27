@@ -1,0 +1,670 @@
+{
+ "char_law_skin": {
+  "albedo": "char_law_albedo",
+  "normal": "char_law_normal",
+  "orm": "char_law_orm",
+  "averageAlbedo": [
+   0.1939,
+   0.122,
+   0.1711
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_law_cloth": {
+  "albedo": "char_law_albedo",
+  "normal": "char_law_normal",
+  "orm": "char_law_orm",
+  "averageAlbedo": [
+   0.1939,
+   0.122,
+   0.1711
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_law_hard": {
+  "albedo": "char_law_albedo",
+  "normal": "char_law_normal",
+  "orm": "char_law_orm",
+  "averageAlbedo": [
+   0.1939,
+   0.122,
+   0.1711
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_hockey_skin": {
+  "albedo": "char_hockey_albedo",
+  "normal": "char_hockey_normal",
+  "orm": "char_hockey_orm",
+  "averageAlbedo": [
+   0.2271,
+   0.1387,
+   0.1233
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_hockey_cloth": {
+  "albedo": "char_hockey_albedo",
+  "normal": "char_hockey_normal",
+  "orm": "char_hockey_orm",
+  "averageAlbedo": [
+   0.2271,
+   0.1387,
+   0.1233
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_hockey_hard": {
+  "albedo": "char_hockey_albedo",
+  "normal": "char_hockey_normal",
+  "orm": "char_hockey_orm",
+  "averageAlbedo": [
+   0.2271,
+   0.1387,
+   0.1233
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_hockey_hair": {
+  "albedo": "char_hockey_albedo",
+  "normal": "char_hockey_normal",
+  "orm": "char_hockey_orm",
+  "averageAlbedo": [
+   0.2271,
+   0.1387,
+   0.1233
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_husky_cloth": {
+  "albedo": "char_husky_albedo",
+  "normal": "char_husky_normal",
+  "orm": "char_husky_orm",
+  "averageAlbedo": [
+   0.3577,
+   0.2872,
+   0.2811
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_husky_hard": {
+  "albedo": "char_husky_albedo",
+  "normal": "char_husky_normal",
+  "orm": "char_husky_orm",
+  "averageAlbedo": [
+   0.3577,
+   0.2872,
+   0.2811
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_husky_hair": {
+  "albedo": "char_husky_albedo",
+  "normal": "char_husky_normal",
+  "orm": "char_husky_orm",
+  "averageAlbedo": [
+   0.3577,
+   0.2872,
+   0.2811
+  ],
+  "flags": [
+   "noSnow",
+   "alphaTest",
+   "twoSided"
+  ]
+ },
+ "char_camd_skin": {
+  "albedo": "char_camd_albedo",
+  "normal": "char_camd_normal",
+  "orm": "char_camd_orm",
+  "averageAlbedo": [
+   0.5259,
+   0.3426,
+   0.3024
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_camd_cloth": {
+  "albedo": "char_camd_albedo",
+  "normal": "char_camd_normal",
+  "orm": "char_camd_orm",
+  "averageAlbedo": [
+   0.5259,
+   0.3426,
+   0.3024
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_camd_hard": {
+  "albedo": "char_camd_albedo",
+  "normal": "char_camd_normal",
+  "orm": "char_camd_orm",
+  "averageAlbedo": [
+   0.5259,
+   0.3426,
+   0.3024
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_camd_hair": {
+  "albedo": "char_camd_albedo",
+  "normal": "char_camd_normal",
+  "orm": "char_camd_orm",
+  "averageAlbedo": [
+   0.5259,
+   0.3426,
+   0.3024
+  ],
+  "flags": [
+   "noSnow",
+   "alphaTest",
+   "twoSided"
+  ]
+ },
+ "char_dmsb_skin": {
+  "albedo": "char_dmsb_albedo",
+  "normal": "char_dmsb_normal",
+  "orm": "char_dmsb_orm",
+  "averageAlbedo": [
+   0.3002,
+   0.1784,
+   0.0962
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_dmsb_cloth": {
+  "albedo": "char_dmsb_albedo",
+  "normal": "char_dmsb_normal",
+  "orm": "char_dmsb_orm",
+  "averageAlbedo": [
+   0.3002,
+   0.1784,
+   0.0962
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_dmsb_hard": {
+  "albedo": "char_dmsb_albedo",
+  "normal": "char_dmsb_normal",
+  "orm": "char_dmsb_orm",
+  "averageAlbedo": [
+   0.3002,
+   0.1784,
+   0.0962
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_dmsb_hair": {
+  "albedo": "char_dmsb_albedo",
+  "normal": "char_dmsb_normal",
+  "orm": "char_dmsb_orm",
+  "averageAlbedo": [
+   0.3002,
+   0.1784,
+   0.0962
+  ],
+  "flags": [
+   "noSnow",
+   "alphaTest",
+   "twoSided"
+  ]
+ },
+ "char_aoun_skin": {
+  "albedo": "char_aoun_albedo",
+  "normal": "char_aoun_normal",
+  "orm": "char_aoun_orm",
+  "averageAlbedo": [
+   0.2866,
+   0.2002,
+   0.195
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_aoun_cloth": {
+  "albedo": "char_aoun_albedo",
+  "normal": "char_aoun_normal",
+  "orm": "char_aoun_orm",
+  "averageAlbedo": [
+   0.2866,
+   0.2002,
+   0.195
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_aoun_hard": {
+  "albedo": "char_aoun_albedo",
+  "normal": "char_aoun_normal",
+  "orm": "char_aoun_orm",
+  "averageAlbedo": [
+   0.2866,
+   0.2002,
+   0.195
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_mills_skin": {
+  "albedo": "char_mills_albedo",
+  "normal": "char_mills_normal",
+  "orm": "char_mills_orm",
+  "averageAlbedo": [
+   0.4639,
+   0.3494,
+   0.2651
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_mills_cloth": {
+  "albedo": "char_mills_albedo",
+  "normal": "char_mills_normal",
+  "orm": "char_mills_orm",
+  "averageAlbedo": [
+   0.4639,
+   0.3494,
+   0.2651
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_mills_hard": {
+  "albedo": "char_mills_albedo",
+  "normal": "char_mills_normal",
+  "orm": "char_mills_orm",
+  "averageAlbedo": [
+   0.4639,
+   0.3494,
+   0.2651
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_mills_hair": {
+  "albedo": "char_mills_albedo",
+  "normal": "char_mills_normal",
+  "orm": "char_mills_orm",
+  "averageAlbedo": [
+   0.4639,
+   0.3494,
+   0.2651
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_khoury_skin": {
+  "albedo": "char_khoury_albedo",
+  "normal": "char_khoury_normal",
+  "orm": "char_khoury_orm",
+  "averageAlbedo": [
+   0.1913,
+   0.1759,
+   0.3421
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_khoury_cloth": {
+  "albedo": "char_khoury_albedo",
+  "normal": "char_khoury_normal",
+  "orm": "char_khoury_orm",
+  "averageAlbedo": [
+   0.1913,
+   0.1759,
+   0.3421
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_khoury_hard": {
+  "albedo": "char_khoury_albedo",
+  "normal": "char_khoury_normal",
+  "orm": "char_khoury_orm",
+  "averageAlbedo": [
+   0.1913,
+   0.1759,
+   0.3421
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_khoury_hair": {
+  "albedo": "char_khoury_albedo",
+  "normal": "char_khoury_normal",
+  "orm": "char_khoury_orm",
+  "averageAlbedo": [
+   0.1913,
+   0.1759,
+   0.3421
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_cps_skin": {
+  "albedo": "char_cps_albedo",
+  "normal": "char_cps_normal",
+  "orm": "char_cps_orm",
+  "averageAlbedo": [
+   0.305,
+   0.2698,
+   0.2853
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_cps_cloth": {
+  "albedo": "char_cps_albedo",
+  "normal": "char_cps_normal",
+  "orm": "char_cps_orm",
+  "averageAlbedo": [
+   0.305,
+   0.2698,
+   0.2853
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_cps_hard": {
+  "albedo": "char_cps_albedo",
+  "normal": "char_cps_normal",
+  "orm": "char_cps_orm",
+  "averageAlbedo": [
+   0.305,
+   0.2698,
+   0.2853
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_cps_hair": {
+  "albedo": "char_cps_albedo",
+  "normal": "char_cps_normal",
+  "orm": "char_cps_orm",
+  "averageAlbedo": [
+   0.305,
+   0.2698,
+   0.2853
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_cos_skin": {
+  "albedo": "char_cos_albedo",
+  "normal": "char_cos_normal",
+  "orm": "char_cos_orm",
+  "averageAlbedo": [
+   0.4011,
+   0.3847,
+   0.3672
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_cos_cloth": {
+  "albedo": "char_cos_albedo",
+  "normal": "char_cos_normal",
+  "orm": "char_cos_orm",
+  "averageAlbedo": [
+   0.4011,
+   0.3847,
+   0.3672
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_cos_hard": {
+  "albedo": "char_cos_albedo",
+  "normal": "char_cos_normal",
+  "orm": "char_cos_orm",
+  "averageAlbedo": [
+   0.4011,
+   0.3847,
+   0.3672
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_cos_hair": {
+  "albedo": "char_cos_albedo",
+  "normal": "char_cos_normal",
+  "orm": "char_cos_orm",
+  "averageAlbedo": [
+   0.4011,
+   0.3847,
+   0.3672
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_bouve_skin": {
+  "albedo": "char_bouve_albedo",
+  "normal": "char_bouve_normal",
+  "orm": "char_bouve_orm",
+  "averageAlbedo": [
+   0.3022,
+   0.3222,
+   0.2756
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_bouve_cloth": {
+  "albedo": "char_bouve_albedo",
+  "normal": "char_bouve_normal",
+  "orm": "char_bouve_orm",
+  "averageAlbedo": [
+   0.3022,
+   0.3222,
+   0.2756
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_bouve_hard": {
+  "albedo": "char_bouve_albedo",
+  "normal": "char_bouve_normal",
+  "orm": "char_bouve_orm",
+  "averageAlbedo": [
+   0.3022,
+   0.3222,
+   0.2756
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_bouve_hair": {
+  "albedo": "char_bouve_albedo",
+  "normal": "char_bouve_normal",
+  "orm": "char_bouve_orm",
+  "averageAlbedo": [
+   0.3022,
+   0.3222,
+   0.2756
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_coe_skin": {
+  "albedo": "char_coe_albedo",
+  "normal": "char_coe_normal",
+  "orm": "char_coe_orm",
+  "averageAlbedo": [
+   0.2164,
+   0.1385,
+   0.1154
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_coe_cloth": {
+  "albedo": "char_coe_albedo",
+  "normal": "char_coe_normal",
+  "orm": "char_coe_orm",
+  "averageAlbedo": [
+   0.2164,
+   0.1385,
+   0.1154
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_coe_hard": {
+  "albedo": "char_coe_albedo",
+  "normal": "char_coe_normal",
+  "orm": "char_coe_orm",
+  "averageAlbedo": [
+   0.2164,
+   0.1385,
+   0.1154
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_coe_hair": {
+  "albedo": "char_coe_albedo",
+  "normal": "char_coe_normal",
+  "orm": "char_coe_orm",
+  "averageAlbedo": [
+   0.2164,
+   0.1385,
+   0.1154
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_cssh_skin": {
+  "albedo": "char_cssh_albedo",
+  "normal": "char_cssh_normal",
+  "orm": "char_cssh_orm",
+  "averageAlbedo": [
+   0.1929,
+   0.1351,
+   0.0817
+  ],
+  "flags": [
+   "skin",
+   "noSnow"
+  ]
+ },
+ "char_cssh_cloth": {
+  "albedo": "char_cssh_albedo",
+  "normal": "char_cssh_normal",
+  "orm": "char_cssh_orm",
+  "averageAlbedo": [
+   0.1929,
+   0.1351,
+   0.0817
+  ],
+  "flags": [
+   "cloth",
+   "noSnow"
+  ]
+ },
+ "char_cssh_hard": {
+  "albedo": "char_cssh_albedo",
+  "normal": "char_cssh_normal",
+  "orm": "char_cssh_orm",
+  "averageAlbedo": [
+   0.1929,
+   0.1351,
+   0.0817
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ },
+ "char_cssh_hair": {
+  "albedo": "char_cssh_albedo",
+  "normal": "char_cssh_normal",
+  "orm": "char_cssh_orm",
+  "averageAlbedo": [
+   0.1929,
+   0.1351,
+   0.0817
+  ],
+  "flags": [
+   "noSnow"
+  ]
+ }
+}

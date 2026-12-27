@@ -1,0 +1,159 @@
+[
+ {
+  "id": "hockey",
+  "name": "Road Trip",
+  "subtitle": "Northeastern Hockey",
+  "bio": "No home rink this season. Every building on campus will do.",
+  "mesh": "hockey",
+  "accent": [
+   0.5776,
+   0.0052,
+   0.0273
+  ],
+  "style": "skates"
+ },
+ {
+  "id": "husky",
+  "name": "Top Dog",
+  "subtitle": "First of the pack",
+  "bio": "Never missed a snow day. Never missed a snack, either.",
+  "mesh": "husky",
+  "accent": [
+   0.5776,
+   0.0052,
+   0.0273
+  ]
+ },
+ {
+  "id": "aoun",
+  "name": "President Aoun",
+  "subtitle": "Office of the President",
+  "bio": "Robot-proof, storm-proof, and first to every commencement.",
+  "mesh": "aoun",
+  "accent": [
+   0.0116,
+   0.0185,
+   0.0529
+  ]
+ },
+ {
+  "id": "cos",
+  "name": "Peer Reviewed",
+  "subtitle": "College of Science",
+  "bio": "Controls for every variable except the one sprinting at him.",
+  "mesh": "cos",
+  "accent": [
+   1.0,
+   0.6445,
+   0.0497
+  ]
+ },
+ {
+  "id": "coe",
+  "name": "Load Bearing",
+  "subtitle": "College of Engineering",
+  "bio": "She built the cover you're hiding behind. She can also un-build it.",
+  "mesh": "coe",
+  "accent": [
+   0.8879,
+   0.1441,
+   0.011
+  ]
+ },
+ {
+  "id": "khoury",
+  "name": "Merge Conflict",
+  "subtitle": "Khoury College of Computer Sciences",
+  "bio": "It worked on her machine. Now it has to work in the final circle.",
+  "mesh": "khoury",
+  "accent": [
+   0.0685,
+   0.0908,
+   0.807
+  ]
+ },
+ {
+  "id": "bouve",
+  "name": "On Rounds",
+  "subtitle": "Bouvé College of Health Sciences",
+  "bio": "Patches up the whole squad and still makes his 7 a.m. clinical.",
+  "mesh": "bouve",
+  "accent": [
+   0.0086,
+   0.4508,
+   0.3813
+  ]
+ },
+ {
+  "id": "dmsb",
+  "name": "Elevator Pitch",
+  "subtitle": "D'Amore-McKim School of Business",
+  "bio": "Has a five-year plan, a two-minute pitch and a ten-second exit strategy.",
+  "mesh": "dmsb",
+  "accent": [
+   0.624,
+   0.4287,
+   0.2159
+  ]
+ },
+ {
+  "id": "camd",
+  "name": "Final Crit",
+  "subtitle": "College of Arts, Media and Design",
+  "bio": "Calls every near miss 'negative space.'",
+  "mesh": "camd",
+  "accent": [
+   0.6724,
+   0.0331,
+   0.2016
+  ]
+ },
+ {
+  "id": "cssh",
+  "name": "Primary Source",
+  "subtitle": "College of Social Sciences and Humanities",
+  "bio": "Reads the room, the map and the footnotes before making a move.",
+  "mesh": "cssh",
+  "accent": [
+   0.0284,
+   0.147,
+   0.0595
+  ]
+ },
+ {
+  "id": "cps",
+  "name": "Second Shift",
+  "subtitle": "College of Professional Studies",
+  "bio": "Clocked out at five, dropped in at six, acing both.",
+  "mesh": "cps",
+  "accent": [
+   0.3231,
+   0.6584,
+   0.9131
+  ]
+ },
+ {
+  "id": "law",
+  "name": "Moot Point",
+  "subtitle": "School of Law",
+  "bio": "Objects to that elimination, in writing, with citations.",
+  "mesh": "law",
+  "accent": [
+   0.0782,
+   0.0168,
+   0.2159
+  ]
+ },
+ {
+  "id": "mills",
+  "name": "Coast to Coast",
+  "subtitle": "Mills College at Northeastern",
+  "bio": "Flew in from Oakland with one tote bag and zero snow experience.",
+  "mesh": "mills",
+  "accent": [
+   0.1559,
+   0.2747,
+   0.4621
+  ]
+ }
+]

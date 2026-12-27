@@ -1,0 +1,434 @@
+{
+  "brand": {
+    "red_hex": "#C8102E",
+    "black_hex": "#000000",
+    "notes": "Official primary colors are NU Red #C8102E (PMS 186), black #000000 and white #FFFFFF. The brand site prefers NU Cool Black #1E2028 over pure black and NU Canvas #F6F6F4 over pure white; both also work better as game materials. Gold (#A4804A, #C8A978) is reserved for special use, mainly the Office of the President. One line on the brand page prints the red as C8012E, but its own RGB values (200, 16, 46) confirm C8102E. No college has an official color: the brand site says units 'may not have independent identity palettes'. Each student's color_hex is therefore a game color, and color_basis says where it came from. The university's names, N, paw print and husky marks need written approval from its licensing agency, so use original lettering and crests."
+  },
+  "president": {
+    "in_office": true,
+    "as_of": "2026-12-16",
+    "description": "From public appearances only. Man in his early 70s (Wikipedia gives a 1953 birth year, so 73). Bald, clean-shaven, light skin, dark eyebrows, wide warm smile. Round glasses with olive-green frames and dark blue temples are his clearest identifier after the bald head. Slim-to-medium build, upright and relaxed. Talks with his hands: peace sign, raised hand, applause. Keep him friendly and dignified: same proportions as the other adult skins, with no caricature of age or features. The sources give no height, so use the standard adult height.",
+    "notes": "The as_of date is the latest dated public appearance found: the staff holiday celebration in International Village, Boston, published 18 December 2026. No report of a departure or successor was found.",
+    "outfit": {
+      "recommended": "game_day",
+      "game_day": {
+        "seen": "Men's Beanpot semifinal, 2 February 2026",
+        "pieces": [
+          "Mid-gray wool blazer with a thin navy windowpane check",
+          "Red V-neck sweater",
+          "Pale lilac-pink mini-check shirt, open collar, no tie",
+          "Long red scarf hanging loose under the lapels",
+          "Charcoal trousers (not visible in the photo; suggested)"
+        ],
+        "palette": { "blazer": "#5E666B", "check": "#27364F", "sweater": "#C4121F", "scarf": "#C8102E", "shirt": "#E3C4E0", "trousers": "#2B2D31" }
+      },
+      "campus_casual": {
+        "seen": "Staff holiday celebration, 16 December 2026",
+        "pieces": [
+          "Dark brown blazer with a faint windowpane check",
+          "Pale pink shirt, open collar, no tie",
+          "Dark belt and charcoal trousers"
+        ],
+        "palette": { "blazer": "#3A2E2E", "shirt": "#EBCBE4", "trousers": "#26262A" }
+      },
+      "formal": {
+        "seen": "Portrait on Wikipedia, 2023",
+        "pieces": [
+          "Navy suit",
+          "White shirt",
+          "Blue tie with a small white geometric pattern",
+          "Blue-and-white patterned lapel puff"
+        ],
+        "palette": { "suit": "#1C2541", "shirt": "#F5F6FA", "tie": "#3C62C0", "tie_pattern": "#F5F6FA" }
+      },
+      "ceremony": {
+        "seen": "Boston Convocation, 8 September 2026",
+        "pieces": [
+          "Academic gown with four stripes and a round medallion (use a plain gold disc, not the university seal). The gown color was not confirmed; black is a safe choice",
+          "Bright multicolor sneakers in red, yellow, blue, green and white"
+        ]
+      },
+      "ties": "The only tie confirmed is the blue-and-white one from 2023. Recent photos show an open collar. A red tie is not confirmed; his red comes from the scarf and sweater.",
+      "glasses": { "shape": "Round, medium thickness", "frame": "#6B6A3F", "temples": "#2C3F66" },
+      "signature_footwear": "Playful sneakers are a public habit: custom red canvas high-tops with a paw print in 2015 and multicolor sneakers with his gown in 2026. Use an unbranded design with your own paw print."
+    }
+  },
+  "hockey": {
+    "home": {
+      "status": "Regular white home sweater. Latest photo found is dated 18 October 2025, at Matthews Arena.",
+      "jersey_base": "#F4F4F2",
+      "hem_stripes": "Three hoops, top to bottom black, red, black, with narrow white gaps",
+      "sleeve_stripes": "The same black, red, black trio around each forearm",
+      "lettering": "NORTHEASTERN arched across the chest in red block capitals with a black outline",
+      "crest": "Black-and-white husky head centered under the lettering (replace with an original crest)",
+      "numbers": "Red with a black outline, on the back and upper sleeves",
+      "shoulders": "Black paw print on each shoulder (replace with an original mark)",
+      "pants": "Black with a white, red, white vertical stripe down each side",
+      "socks": "White with black, red, black hoops at mid-shin",
+      "helmet": "White with black trim and a black cage or clear full shield",
+      "gloves": "Black with a red cuff band and tan palms",
+      "skates": "Black with white laces",
+      "palette": { "white": "#F4F4F2", "red": "#C8102E", "black": "#16171C", "palm_tan": "#B9A88A" }
+    },
+    "away": {
+      "status": "Current black road sweater, photographed 13 November and 4 December 2026.",
+      "jersey_base": "#16171C",
+      "hem_stripes": "Three hoops, top to bottom red, white, red, with narrow black gaps",
+      "sleeve_stripes": "The same red, white, red trio around each forearm",
+      "lettering": "NORTHEASTERN arched across the chest in white block capitals with a red outline",
+      "crest": "Black-and-white husky head outlined in red (replace with an original crest)",
+      "numbers": "White with a red outline, on the back and upper sleeves; plain white surname above the back number",
+      "shoulders": "White paw print on each shoulder (replace with an original mark); thin red trim at the collar",
+      "pants": "Black with a white, red, white vertical stripe down each side",
+      "socks": "Black with red, white, red hoops at mid-shin",
+      "helmet": "Black with small white numbers and a black cage or clear full shield",
+      "gloves": "Black with a red cuff band and tan palms",
+      "skates": "Black with white laces",
+      "palette": { "black": "#16171C", "red": "#C8102E", "white": "#F4F4F2", "palm_tan": "#B9A88A" }
+    },
+    "alternate": {
+      "status": "Red alternate, nicknamed 'Devil Dogs' locally. Worn in the Beanpot semifinal on 2 February 2026 and in a late November 2026 win at Brown.",
+      "jersey_base": "#C8102E",
+      "hem_stripes": "One wide white band edged in black",
+      "sleeve_stripes": "No hoops. White from shoulder to cuff with black piping, with red panels under the arm and across the upper back (judged from one front-on photo)",
+      "lettering": "NORTHEASTERN arched in white block capitals with a black shadow",
+      "crest": "Retro husky head with a tan-gold outline (replace with an original crest)",
+      "numbers": "Red with a black outline on the white sleeves; the back number was not visible in the photo",
+      "shoulders": "White, with a white lace-up collar",
+      "pants": "Black with a white, red, white vertical stripe down each side",
+      "socks": "Red with one wide white band edged in black",
+      "helmet": "Black with a black cage or clear full shield",
+      "gloves": "Black with a red cuff band and tan palms",
+      "skates": "Black with white laces",
+      "palette": { "red": "#C8102E", "white": "#F4F4F2", "black": "#16171C", "outline_gold": "#C8A978", "palm_tan": "#B9A88A" }
+    },
+    "notes": "Suggested default: the black road set. The men's team has no home rink in 2026-27 (Matthews Arena hosted its last game on 13 December 2025) and plays nearly every game away, so black is what fans see this winter. The red alternate is the most Northeastern-looking at a distance and makes a good second style. Do not copy the white sweater with a red yoke from the last Matthews game; it was a one-off throwback. A clear full shield keeps the face visible. Stripe order was read by eye from photos, and hex values other than the official red are approximate. Under arena lights, black cloth sampled at #0F1015 to #17171B, red at #BF0011 to #CE0318 and white at #EEE7E4 to #EFEFEF. Only the men's team was checked. The lettering, husky heads and paw prints are university marks, and the maker and league logos belong to others: keep the colors and stripes, but use your own lettering and crest."
+  },
+  "husky": {
+    "palette": {
+      "cream_white": "#F3EFE6",
+      "silver_gray": "#98A1A9",
+      "charcoal": "#3A4048",
+      "inner_ear": "#D8A79B",
+      "nose": "#1C1C20",
+      "eye_blue": "#6FC3E8",
+      "eye_amber": "#9A5B2A",
+      "scarf_red": "#C8102E",
+      "vest_dark": "#1E2028",
+      "alternates": {
+        "copper": { "coat": "#B0623A", "shade": "#7E4226", "light": "#F5ECDD", "nose": "#6B4436", "note": "Can read as a fox at a distance, so keep the white mask and brow spots large" },
+        "sable": { "coat": "#A98B6B", "shade": "#4A3B31", "light": "#F1E8DA", "nose": "#1C1C20" },
+        "snow": { "coat": "#F7F5F0", "shade": "#D9D6CE", "light": "#FFFFFF", "nose": "#8A6A5C", "note": "Needs a dark vest and scarf to stand out against snow" }
+      }
+    },
+    "markings": "Real coats run black, gray, agouti, sable, red and white, solid or multi-shade, often with white legs, paws, face markings and tail tip. Masks and 'spectacles' vary widely, and markings can be asymmetrical. Eyes are almond-shaped and brown or blue; one of each, or two colors in one eye, is allowed. Avoid merle and brindle, which the breed standard disqualifies. Original design: silver-gray coat, charcoal cap and saddle, cream muzzle, chest, belly, hands, feet and tail tip. Make the mask lopsided: a charcoal ring around the left eye that joins the cap, and a plain cream brow spot over the right. Left eye amber, right eye blue.",
+    "proportions": "Real dog: 20 to 23.5 inches at the shoulder and 35 to 60 pounds. The body is slightly longer than it is tall, the front leg from elbow to ground is slightly longer than from elbow to shoulder top, and the muzzle is as long as the skull. Ears are medium, triangular, set high and strongly erect, with slightly rounded tips. The tail is a full fox-brush carried in a sickle curve over the back, never curled to one side, and it hangs low at rest. For the upright character: use the shared human skeleton with five-finger hands and flat feet; make the head about 1.25 times human size, the muzzle about half the head length and the ears about a third of the head height. Add a chest ruff, and give the tail about 40 percent of body height on three bones so it swings. Dress it in a red knit scarf and a dark quilted vest, not a team jersey.",
+    "avoid": "Paws, the costumed mascot: a huge shaggy white face with black-edged ears, a scowling brow, two bright blue eyes, an open toothy mouth with the tongue out, four-fingered paws and a Northeastern jersey (black number 99 in September 2026), or a black suit with a red tie. King Husky logo: a black-and-white head in three-quarter view facing right, with a dark cap, a jagged neck ruff and a closed mouth. Standing Husky logo: a black-and-white dog standing alert, facing right, with its tail curled over its back. Retro Husky logo: a dark, wolfish head with red eyes under arched lettering. So: no matching blue eyes with a scowl, no red eyes, no pure black-and-white coat, no right-facing head icon, no team jersey, and no use of the names Paws or King Husky."
+  },
+  "students": [
+    {
+      "id": "college-of-science",
+      "college": "College of Science",
+      "short": "COS",
+      "teaches": "Biology, chemistry and chemical biology, physics, mathematics, psychology, and marine and environmental sciences",
+      "building": "Richards Hall (dean's office, room 115); Mugar Life Sciences Building for lab scenes",
+      "color_hex": "#FFD23F",
+      "color_basis": "Golden yellow is the U.S. academic regalia color for science. Not an official college color.",
+      "display_name": "Peer Reviewed",
+      "silhouette": "Long open coat that flares at the knee, with a goggle bump on top of the head",
+      "outfit": [
+        "Knee-length white lab coat, worn open with the sleeves rolled once; gray-blue piping so it reads against snow",
+        "Golden-yellow crew-neck T-shirt with an original bubbling-beaker doodle",
+        "Straight dark-navy jeans",
+        "Bright blue lab gloves",
+        "White closed-toe sneakers with yellow soles"
+      ],
+      "palette": { "primary": "#F4F6F8", "secondary": "#FFD23F", "accent": "#2F7FD1" },
+      "accessories": [
+        "Chunky clear safety goggles pushed up on the forehead",
+        "Chest strap holding six corked test tubes in bright colors"
+      ],
+      "hair": "Short black coils (#1B1512) with tapered sides, and a goatee",
+      "body": "Man, short and stocky, medium-deep brown skin (#7A4A30)",
+      "bio": "Controls for every variable except the one sprinting at him."
+    },
+    {
+      "id": "college-of-engineering",
+      "college": "College of Engineering",
+      "short": "COE",
+      "teaches": "Bioengineering, and chemical, civil and environmental, electrical and computer, mechanical and industrial engineering",
+      "building": "Snell Engineering Center (room 130)",
+      "color_hex": "#F26A1B",
+      "color_basis": "Orange is the U.S. academic regalia color for engineering. Not an official college color.",
+      "display_name": "Load Bearing",
+      "silhouette": "Hard-hat brim on top, wide pouches at the hips, heavy boots below",
+      "outfit": [
+        "Hi-vis orange work vest with two lime reflective bands, over a slate long-sleeve shirt",
+        "Slate work trousers with double knees and knee pads",
+        "Wide leather tool belt riding low, with a bulging pouch on each hip",
+        "Chunky tan work boots",
+        "Gray grip gloves"
+      ],
+      "palette": { "primary": "#F26A1B", "secondary": "#46535F", "accent": "#D9F03A" },
+      "accessories": [
+        "Orange hard hat with a headlamp",
+        "Blueprint tube slung diagonally across the back"
+      ],
+      "hair": "Black box braids (#1E1714) in a low bun under the hard hat, with two left loose at the front",
+      "body": "Woman, short, compact and strong, deep brown skin (#5A3825)",
+      "bio": "She built the cover you're hiding behind. She can also un-build it."
+    },
+    {
+      "id": "khoury-college-of-computer-sciences",
+      "college": "Khoury College of Computer Sciences",
+      "short": "Khoury",
+      "teaches": "Computer science, data science, cybersecurity and artificial intelligence",
+      "building": "West Village H (room 202), 440 Huntington Avenue",
+      "color_hex": "#4A55E8",
+      "color_basis": "Game choice. The regalia list used here has no computer science color.",
+      "display_name": "Merge Conflict",
+      "silhouette": "Rounded oversized top with a thick hood roll, a perfectly square backpack and big headphone cups",
+      "outfit": [
+        "Oversized indigo zip hoodie, hood down and bunched at the neck",
+        "Charcoal T-shirt with an original blinking-cursor graphic",
+        "Near-black tapered joggers with a mint side stripe",
+        "Chunky white sneakers with indigo panels"
+      ],
+      "palette": { "primary": "#4A55E8", "secondary": "#1C1F2B", "accent": "#3DF2C4" },
+      "accessories": [
+        "Large over-ear headphones with glowing mint rings",
+        "Hard-shell laptop backpack with a small pixel display on the back"
+      ],
+      "hair": "Chin-length black bob (#2A2A2E) streaked with silver (#C9CCD1), pressed flat by the headband",
+      "body": "Woman in her forties, tall, soft average build, fair skin (#F0C9AE)",
+      "bio": "It worked on her machine. Now it has to work in the final circle."
+    },
+    {
+      "id": "bouve-college-of-health-sciences",
+      "college": "Bouvé College of Health Sciences",
+      "short": "Bouvé",
+      "teaches": "Nursing, pharmacy and pharmaceutical sciences, clinical and rehabilitation sciences, and community health and behavioral sciences",
+      "building": "Behrakis Health Sciences Center (room 120), 30 Leon Street",
+      "color_hex": "#17B3A6",
+      "color_basis": "Game choice based on teal scrubs. Regalia colors vary by field here: apricot for nursing, olive green for pharmacy, salmon pink for public health.",
+      "display_name": "On Rounds",
+      "silhouette": "Clean, close-fitting column with cap ties trailing at the back and a boxy pack on one hip",
+      "outfit": [
+        "Teal V-neck scrub top with two hip pockets, over a white long-sleeve base layer",
+        "Matching teal scrub joggers",
+        "Teal-and-coral patterned scrub cap with long ties at the back",
+        "White slip-resistant clogs",
+        "Coral fob watch pinned to the chest"
+      ],
+      "palette": { "primary": "#17B3A6", "secondary": "#F4F7F7", "accent": "#FF8370" },
+      "accessories": [
+        "Coral stethoscope around the neck",
+        "Boxy hip pack with a white plus on teal (never a red cross on white, which is a legally protected emblem)"
+      ],
+      "hair": "Short black fade (#1A1614) under the cap, with a trimmed full beard",
+      "body": "Man, tall, broad-shouldered and muscular, medium tan skin (#B97F56)",
+      "bio": "Patches up the whole squad and still makes his 7 a.m. clinical."
+    },
+    {
+      "id": "damore-mckim-school-of-business",
+      "college": "D'Amore-McKim School of Business",
+      "short": "D'Amore-McKim",
+      "teaches": "Business administration, international business and quantitative finance, with many concentrations and combined majors",
+      "building": "Dodge Hall (dean's office, room 450)",
+      "color_hex": "#CFAF80",
+      "color_basis": "Drab, a light brown, is the U.S. academic regalia color for business. Not an official college color.",
+      "display_name": "Elevator Pitch",
+      "silhouette": "Sharp inverted triangle: padded shoulders, nipped waist, slim cropped legs and a hard rectangular case",
+      "outfit": [
+        "Double-breasted camel blazer with strong shoulders and a nipped waist",
+        "Ivory fine-knit turtleneck",
+        "Slim navy trousers with a crisp front crease, cropped at the ankle",
+        "Polished dark-brown loafers",
+        "Red pocket square"
+      ],
+      "palette": { "primary": "#CFAF80", "secondary": "#1F2D4A", "accent": "#C8102E" },
+      "accessories": [
+        "Slim hard-shell briefcase that clips to the back when both hands are busy",
+        "Oversized gold wristwatch"
+      ],
+      "hair": "Swept-back black undercut (#17161A) with one bleached streak (#E8D9A8)",
+      "body": "Nonbinary, average height, slim, medium-brown skin (#9A6540)",
+      "bio": "Has a five-year plan, a two-minute pitch and a ten-second exit strategy."
+    },
+    {
+      "id": "college-of-arts-media-and-design",
+      "college": "College of Arts, Media and Design",
+      "short": "CAMD",
+      "teaches": "Architecture, art and design, communication studies, journalism, music and theatre",
+      "building": "Ryder Hall (room 102), 11 Leon Street",
+      "color_hex": "#D6337C",
+      "color_basis": "Game choice. Regalia colors vary by field here: brown for fine arts and architecture, pink for music, crimson for journalism.",
+      "display_name": "Final Crit",
+      "silhouette": "Tilted soft beret, stiff apron forming a trapezoid, and a big flat square across the back",
+      "outfit": [
+        "Knee-length raw-canvas bib apron spattered with cyan, yellow and magenta paint",
+        "Black-and-white striped boat-neck shirt, sleeves pushed up",
+        "Wide-leg magenta trousers, cropped above the ankle",
+        "Paint-flecked white canvas high-tops",
+        "Magenta wool beret"
+      ],
+      "palette": { "primary": "#D6337C", "secondary": "#EFE3CC", "accent": "#21B8D6" },
+      "accessories": [
+        "Flat oversized portfolio case worn square across the back",
+        "Roll of brushes hanging from the apron pocket"
+      ],
+      "hair": "Copper-red hair (#B5522B) in a short bun with a paintbrush pushed through it, and a small mustache",
+      "body": "Man, very tall and lanky, fair freckled skin (#F3D2BC)",
+      "bio": "Calls every near miss 'negative space.'"
+    },
+    {
+      "id": "college-of-social-sciences-and-humanities",
+      "college": "College of Social Sciences and Humanities",
+      "short": "CSSH",
+      "teaches": "Criminology and criminal justice, economics, English, history, international affairs, philosophy and religion, political science, sociology and anthropology, and world languages",
+      "building": "Renaissance Park (room 420), 1135 Tremont Street",
+      "color_hex": "#2F6B45",
+      "color_basis": "Game choice. The regalia color for arts, letters and humanities is white, which would vanish against snow.",
+      "display_name": "Primary Source",
+      "silhouette": "Cocoon-shaped cardigan over a midi skirt, a giant scarf with one tail flying behind, and a stuffed satchel on the hip",
+      "outfit": [
+        "Thigh-length chunky forest-green cardigan with big wooden buttons",
+        "Cream turtleneck",
+        "Rust corduroy midi skirt",
+        "Dark ribbed tights and brown lace-up ankle boots",
+        "Very long cream-and-rust striped scarf, wrapped twice with one tail trailing"
+      ],
+      "palette": { "primary": "#2F6B45", "secondary": "#F0E6D2", "accent": "#C05A2B" },
+      "accessories": [
+        "Overstuffed leather satchel with sticky-noted books poking out",
+        "Handheld megaphone clipped to the satchel strap"
+      ],
+      "hair": "Long dark locs (#231914), half tied up, with two small brass cuffs",
+      "body": "Woman, tall and full-figured, dark skin (#3F271B)",
+      "bio": "Reads the room, the map and the footnotes before making a move."
+    },
+    {
+      "id": "college-of-professional-studies",
+      "college": "College of Professional Studies",
+      "short": "CPS",
+      "teaches": "Bachelor's completion, master's, doctoral and shorter programs for career-focused and returning learners; includes the Lowell Institute School and the Graduate School of Education",
+      "building": "Nightingale Hall (room 50)",
+      "color_hex": "#9AD4F5",
+      "color_basis": "Light blue is the U.S. academic regalia color for education, and the Graduate School of Education sits in this college. Not an official college color.",
+      "display_name": "Second Shift",
+      "silhouette": "Puffy barrel-shaped vest with bare forearms, a pom-pom on top and a tall roll-top pack behind",
+      "outfit": [
+        "Sky-blue quilted puffer vest with the collar up",
+        "Pale-gray button-up shirt, sleeves rolled to the elbow",
+        "Charcoal chinos with reflective ankle bands",
+        "Gray commuter sneakers with tangerine soles",
+        "Tangerine knit beanie with a big pom-pom"
+      ],
+      "palette": { "primary": "#9AD4F5", "secondary": "#3A3F47", "accent": "#FF8A1F" },
+      "accessories": [
+        "Tall roll-top commuter backpack with an umbrella in the side pocket",
+        "Oversized steel travel mug"
+      ],
+      "hair": "One long dark-brown braid (#3B2A20) over the shoulder",
+      "body": "Woman, short, wiry and athletic, light golden skin (#E0B48C)",
+      "bio": "Clocked out at five, dropped in at six, acing both."
+    },
+    {
+      "id": "school-of-law",
+      "college": "School of Law",
+      "short": "Law",
+      "teaches": "The JD and other graduate law programs, with a moot courtroom and legal clinics",
+      "building": "Dockser Hall, 65 Forsyth Street (dean's office next door in Knowles Center, room 120)",
+      "color_hex": "#4F2380",
+      "color_basis": "Purple is the U.S. academic regalia color for law. Not an official school color.",
+      "display_name": "Moot Point",
+      "silhouette": "Tall unbroken column: calf-length coat with a short shoulder cape, a smooth rounded headscarf and a huge gavel on the back",
+      "outfit": [
+        "Calf-length deep-purple overcoat with a short shoulder cape",
+        "Fitted charcoal waistcoat over an ivory high-collar shirt",
+        "Wide charcoal trousers",
+        "Black heeled ankle boots",
+        "Small gold scales-of-justice lapel pin"
+      ],
+      "palette": { "primary": "#4F2380", "secondary": "#34363D", "accent": "#F3EFE4" },
+      "accessories": [
+        "Oversized wooden gavel carried on the back",
+        "Stack of three thick casebooks buckled at the hip"
+      ],
+      "hair": "Fully covered by a neatly pinned ivory hijab (#F3EFE4). Treat it as permanent: no emote, hat or hit effect removes it",
+      "body": "Woman, average height, slender, warm tan skin (#C68E63)",
+      "bio": "Objects to that elimination, in writing, with citations."
+    },
+    {
+      "id": "mills-college-at-northeastern",
+      "college": "Mills College at Northeastern",
+      "short": "Mills",
+      "teaches": "Teacher education and educational leadership, creative writing, interdisciplinary studies and an AI minor",
+      "building": "Mills Hall, Oakland, California (dean's office, room 202); no Boston campus building is listed",
+      "color_hex": "#6E8FB5",
+      "color_basis": "A nod to Mills' colors before the merger. Outside directories disagree (gold and white; blue, yellow and white; navy), so treat it as approximate.",
+      "display_name": "Coast to Coast",
+      "silhouette": "Very wide flat hat brim, roomy dungarees with rolled cuffs, clumsy snow boots and a swinging tote",
+      "outfit": [
+        "Roomy faded-denim dungarees with high rolled cuffs and patch pockets full of pencils",
+        "Golden-yellow waffle-knit shirt",
+        "Cropped cream puffer jacket, clearly bought that morning, with the tag still on the sleeve",
+        "Oversized snow boots with the laces undone"
+      ],
+      "palette": { "primary": "#6E8FB5", "secondary": "#F6F0E0", "accent": "#E0A82E" },
+      "accessories": [
+        "Wide-brim cream felt hat with a gold band",
+        "Canvas tote stuffed with picture books and a story notebook"
+      ],
+      "hair": "Loose dark-brown curls to the jaw (#3A2618) spilling out under the hat, and a short, neat beard",
+      "body": "Man, average height, round and heavyset, light olive skin (#D9AE8A)",
+      "bio": "Flew in from Oakland with one tote bag and zero snow experience."
+    }
+  ],
+  "sources": [
+    "https://www.northeastern.edu/academics/colleges-and-schools/",
+    "https://www.northeastern.edu/about/university-leadership/",
+    "https://catalog.northeastern.edu/undergraduate/",
+    "https://catalog.northeastern.edu/graduate/",
+    "https://catalog.northeastern.edu/professional-studies/",
+    "https://catalog.northeastern.edu/undergraduate/mills/",
+    "https://catalog.northeastern.edu/graduate/mills/",
+    "https://registrar.northeastern.edu/article/2026-2027-catalog-and-course-descriptions/",
+    "https://provost.northeastern.edu/people/",
+    "https://news.northeastern.edu/2026/07/10/new-york-city-campus-launch/",
+    "https://graduate.northeastern.edu/connect-with-us/college-contact-information/",
+    "https://camd.northeastern.edu/contact/",
+    "https://cos.northeastern.edu/about/contact/",
+    "https://cps.northeastern.edu/contact-us/",
+    "https://cssh.northeastern.edu/about/deans-office/",
+    "https://damore-mckim.northeastern.edu/offices-and-locations/",
+    "https://law.northeastern.edu/about/staff-directory/",
+    "https://law.northeastern.edu/alumni/reunion/",
+    "https://en.wikipedia.org/wiki/Northeastern_University_School_of_Law",
+    "https://oakland.northeastern.edu/campus-directory/mills-college-at-northeastern-deans-office/",
+    "https://en.wikipedia.org/wiki/Academic_regalia_in_the_United_States",
+    "https://en.wikipedia.org/wiki/Joseph_E._Aoun",
+    "https://news.northeastern.edu/2026/12/18/photos-toy-drives-a-public-speaking-showdown-and-a-laurel-crowned-debate/",
+    "https://news.northeastern.edu/2026/02/03/beanpot-semis-huskies-terriers-td-garden/",
+    "https://news.northeastern.edu/2026/09/08/boston-convocation-ceremony-2026/",
+    "https://news.northeastern.edu/2023/04/28/why-graduates-wear-caps-gowns/",
+    "https://news.northeastern.edu/2015/11/10/check-out-president-aouns-new-kicks/",
+    "https://brand.northeastern.edu/visual-design/color/",
+    "https://brand.northeastern.edu/visual-design/athletics-visual-design/",
+    "https://bpb-us-e1.wpmucdn.com/sites.northeastern.edu/dist/9/231/files/2025/08/Northeastern-Athletics-Branding-Guide-Est.-2025.pdf",
+    "https://wrbbsports.com/2026/11/14/northeastern-rolls-past-uconn-in-third-straight-victory/",
+    "https://wrbbsports.com/2026/11/25/don-red-down-brown-huskies-best-the-bears-in-80th-installment-of-historic-rivalry/",
+    "https://wrbbsports.com/2026/12/05/huskies-pay-for-mistakes-in-series-opening-loss-to-umass/",
+    "https://wrbbsports.com/2025/10/26/northeastern-shuts-out-no-7-denver-behind-zachers-heroics/",
+    "https://sites.bu.edu/wtbu/2021/01/29/25879/",
+    "https://news.northeastern.edu/2025/12/13/last-event-matthews-arena-nu-vs-bu/",
+    "https://northeasternhockeyblog.com/analysis/2026-27-schedule-analysis/",
+    "https://nuhuskies.com/news/2026/8/20/mens-ice-hockey-mens-hockey-drops-2026-27-schedule.aspx",
+    "https://www.shca.org/siberian-husky-standard",
+    "https://en.wikipedia.org/wiki/Siberian_Husky",
+    "https://news.northeastern.edu/2024/03/01/magazine/northeasterns-husky-mascot/",
+    "https://huntnewsnu.com/69956/sports/who-is-paws-the-team-behind-the-energetic-mascot/",
+    "https://news.northeastern.edu/2026/12/24/photos-of-the-year-huskies-historic-moments-dreams/",
+    "https://www.law.cornell.edu/uscode/text/18/706"
+  ]
+}

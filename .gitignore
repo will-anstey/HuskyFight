@@ -1,0 +1,22 @@
+# Builds
+/build/
+.build/
+.build-*/
+.swiftpm/
+DerivedData/
+xcuserdata/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Blender backups
+*.blend[0-9]
+
+# macOS, editors, local tool state
+.DS_Store
+.vscode/
+.claude/*.lock
+.claude/settings.local.json
+*.log

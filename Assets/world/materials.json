@@ -1,0 +1,878 @@
+{
+ "world_stone_light": {
+  "albedo": "limestone_albedo",
+  "normal": "limestone_normal",
+  "orm": "limestone_orm",
+  "tileSize": 2.0,
+  "averageAlbedo": [
+   0.527,
+   0.4883,
+   0.4266
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0,
+  "baseColor": [
+   1.12,
+   1.12,
+   1.14,
+   1.0
+  ]
+ },
+ "world_rail_head": {
+  "albedo": "metal_brushed_albedo",
+  "normal": "metal_brushed_normal",
+  "orm": "metal_brushed_orm",
+  "tileSize": 0.5,
+  "averageAlbedo": [
+   0.4811,
+   0.4631,
+   0.4337
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2,
+  "baseColor": [
+   0.8,
+   0.78,
+   0.75,
+   1.0
+  ]
+ },
+ "world_vault_skin": {
+  "albedo": "metal_panel_albedo",
+  "normal": "metal_panel_normal",
+  "orm": "metal_panel_orm",
+  "baseColor": [
+   0.496,
+   0.4473,
+   0.3392,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.85,
+  "tileSize": 3.6,
+  "averageAlbedo": [
+   0.4666,
+   0.4208,
+   0.3191
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_deck_brown": {
+  "albedo": "ceiling_exposed_albedo",
+  "normal": "ceiling_exposed_normal",
+  "orm": "ceiling_exposed_orm",
+  "tileSize": 1.2,
+  "averageAlbedo": [
+   0.0725,
+   0.063,
+   0.0539
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2,
+  "baseColor": [
+   0.23,
+   0.2,
+   0.175,
+   1.0
+  ]
+ },
+ "world_steel_blue": {
+  "normal": "paint_normal",
+  "orm": "paint_orm",
+  "baseColor": [
+   0.2699,
+   0.3259,
+   0.4017,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "tileSize": 0.5,
+  "averageAlbedo": [
+   0.2699,
+   0.3259,
+   0.4017
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_paint_navy": {
+  "albedo": "concrete_smooth_albedo",
+  "normal": "concrete_smooth_normal",
+  "orm": "concrete_smooth_orm",
+  "tileSize": 3.0,
+  "averageAlbedo": [
+   0.0209,
+   0.0381,
+   0.0826
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0,
+  "baseColor": [
+   0.045,
+   0.085,
+   0.2,
+   1.0
+  ]
+ },
+ "world_paint_teal": {
+  "albedo": "concrete_smooth_albedo",
+  "normal": "concrete_smooth_normal",
+  "orm": "concrete_smooth_orm",
+  "tileSize": 3.0,
+  "averageAlbedo": [
+   0.0465,
+   0.2328,
+   0.2273
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0,
+  "baseColor": [
+   0.1,
+   0.52,
+   0.55,
+   1.0
+  ]
+ },
+ "world_paint_red": {
+  "albedo": "concrete_smooth_albedo",
+  "normal": "concrete_smooth_normal",
+  "orm": "concrete_smooth_orm",
+  "tileSize": 3.0,
+  "averageAlbedo": [
+   0.4879,
+   0.0537,
+   0.0372
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0,
+  "baseColor": [
+   1.05,
+   0.12,
+   0.09,
+   1.0
+  ]
+ },
+ "world_paint_gold": {
+  "albedo": "concrete_smooth_albedo",
+  "normal": "concrete_smooth_normal",
+  "orm": "concrete_smooth_orm",
+  "tileSize": 3.0,
+  "averageAlbedo": [
+   0.6738,
+   0.3671,
+   0.0578
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0,
+  "baseColor": [
+   1.45,
+   0.82,
+   0.14,
+   1.0
+  ]
+ },
+ "world_paint_cream": {
+  "albedo": "concrete_smooth_albedo",
+  "normal": "concrete_smooth_normal",
+  "orm": "concrete_smooth_orm",
+  "tileSize": 3.0,
+  "averageAlbedo": [
+   0.7668,
+   0.6805,
+   0.5165
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 0,
+  "baseColor": [
+   1.65,
+   1.52,
+   1.25,
+   1.0
+  ]
+ },
+ "world_steel_primer": {
+  "normal": "paint_normal",
+  "orm": "paint_orm",
+  "baseColor": [
+   0.2804,
+   0.0956,
+   0.0584,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "tileSize": 0.5,
+  "averageAlbedo": [
+   0.2804,
+   0.0956,
+   0.0584
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_net_orange": {
+  "normal": "paint_normal",
+  "orm": "paint_orm",
+  "baseColor": [
+   0.7011,
+   0.1913,
+   0.0343,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "tileSize": 0.5,
+  "averageAlbedo": [
+   0.7011,
+   0.1913,
+   0.0343
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_machine_yellow": {
+  "normal": "paint_normal",
+  "orm": "paint_orm",
+  "baseColor": [
+   0.6871,
+   0.3967,
+   0.0309,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "tileSize": 0.5,
+  "averageAlbedo": [
+   0.6871,
+   0.3967,
+   0.0309
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_site_white": {
+  "normal": "paint_normal",
+  "orm": "paint_orm",
+  "baseColor": [
+   0.6731,
+   0.6871,
+   0.6592,
+   1.0
+  ],
+  "roughness": 0.42,
+  "metallic": 0.0,
+  "tileSize": 0.5,
+  "averageAlbedo": [
+   0.6731,
+   0.6871,
+   0.6592
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_dome_fabric": {
+  "albedo": "concrete_smooth_albedo",
+  "normal": "concrete_smooth_normal",
+  "tileSize": 3.0,
+  "averageAlbedo": [
+   0.8132,
+   0.8148,
+   0.8181
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 10,
+  "baseColor": [
+   1.75,
+   1.82,
+   1.98,
+   1.0
+  ],
+  "roughness": 0.55,
+  "emissive": [
+   0.3,
+   0.32,
+   0.35
+  ]
+ },
+ "world_plywood_orange": {
+  "albedo": "wood_ply_albedo",
+  "normal": "wood_ply_normal",
+  "orm": "wood_ply_orm",
+  "tileSize": 1.0,
+  "averageAlbedo": [
+   0.7551,
+   0.174,
+   0.0409
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 3,
+  "baseColor": [
+   1.35,
+   0.42,
+   0.16,
+   1.0
+  ]
+ },
+ "world_play_blue": {
+  "albedo": "track_rubber_albedo",
+  "normal": "track_rubber_normal",
+  "orm": "track_rubber_orm",
+  "tileSize": 2.0,
+  "averageAlbedo": [
+   0.0905,
+   0.1512,
+   0.2023
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 14,
+  "baseColor": [
+   0.42,
+   2.8,
+   5.2,
+   1.0
+  ]
+ },
+ "world_play_green": {
+  "albedo": "track_rubber_albedo",
+  "normal": "track_rubber_normal",
+  "orm": "track_rubber_orm",
+  "tileSize": 2.0,
+  "averageAlbedo": [
+   0.1249,
+   0.1917,
+   0.0856
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 14,
+  "baseColor": [
+   0.58,
+   3.55,
+   2.2,
+   1.0
+  ]
+ },
+ "world_play_sand": {
+  "albedo": "track_rubber_albedo",
+  "normal": "track_rubber_normal",
+  "orm": "track_rubber_orm",
+  "tileSize": 2.0,
+  "averageAlbedo": [
+   0.3985,
+   0.297,
+   0.175
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 14,
+  "baseColor": [
+   1.85,
+   5.5,
+   4.5,
+   1.0
+  ]
+ },
+ "world_chain_link": {
+  "albedo": "world_chain_link_albedo",
+  "roughness": 0.45,
+  "metallic": 0.6,
+  "tileSize": 0.48,
+  "averageAlbedo": [
+   0.5,
+   0.5,
+   0.52
+  ],
+  "flags": [
+   "alphaTest",
+   "twoSided",
+   "metricUV",
+   "noSnow"
+  ],
+  "surface": 2
+ },
+ "world_weathering_steel": {
+  "baseColor": [
+   0.74,
+   0.77,
+   0.88,
+   1.0
+  ],
+  "albedo": "world_corten_albedo",
+  "normal": "world_corten_normal",
+  "orm": "world_corten_orm",
+  "tileSize": 2.0,
+  "averageAlbedo": [
+   0.27,
+   0.105,
+   0.045
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 2
+ },
+ "world_glass_block": {
+  "albedo": "world_glass_block_albedo",
+  "normal": "world_glass_block_normal",
+  "orm": "world_glass_block_orm",
+  "tileSize": 0.8,
+  "averageAlbedo": [
+   0.24,
+   0.38,
+   0.31
+  ],
+  "flags": [
+   "metricUV",
+   "noSnow"
+  ],
+  "surface": 4
+ },
+ "world_far_brick_1": {
+  "albedo": "world_far_brick_albedo",
+  "orm": "world_far_brick_orm",
+  "emissiveMap": "world_far_brick_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.19,
+   0.1,
+   0.075
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_brick_2": {
+  "albedo": "world_far_brick_albedo",
+  "orm": "world_far_brick_orm",
+  "emissiveMap": "world_far_brick_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   0.7,
+   0.78,
+   0.85,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.133,
+   0.078,
+   0.064
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_brick_3": {
+  "albedo": "world_far_brick_albedo",
+  "orm": "world_far_brick_orm",
+  "emissiveMap": "world_far_brick_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   1.5,
+   2.0,
+   1.9,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.285,
+   0.2,
+   0.142
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_stone_1": {
+  "albedo": "world_far_stone_albedo",
+  "orm": "world_far_stone_orm",
+  "emissiveMap": "world_far_stone_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.36,
+   0.33,
+   0.27
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_stone_2": {
+  "albedo": "world_far_stone_albedo",
+  "orm": "world_far_stone_orm",
+  "emissiveMap": "world_far_stone_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   0.72,
+   0.78,
+   0.88,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.259,
+   0.257,
+   0.238
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_band_1": {
+  "albedo": "world_far_band_albedo",
+  "orm": "world_far_band_orm",
+  "emissiveMap": "world_far_band_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.29,
+   0.29,
+   0.29
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_band_2": {
+  "albedo": "world_far_band_albedo",
+  "orm": "world_far_band_orm",
+  "emissiveMap": "world_far_band_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   0.62,
+   0.56,
+   0.48,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.18,
+   0.162,
+   0.139
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_glass_1": {
+  "albedo": "world_far_glass_albedo",
+  "orm": "world_far_glass_orm",
+  "emissiveMap": "world_far_glass_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   1.45,
+   1.5,
+   1.55,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.232,
+   0.315,
+   0.403
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_glass_2": {
+  "albedo": "world_far_glass_albedo",
+  "orm": "world_far_glass_orm",
+  "emissiveMap": "world_far_glass_glow",
+  "emissive": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "baseColor": [
+   1.5,
+   1.5,
+   1.35,
+   1.0
+  ],
+  "tileSize": 27.2,
+  "averageAlbedo": [
+   0.24,
+   0.315,
+   0.351
+  ],
+  "flags": [
+   "metricUV"
+  ],
+  "surface": 1
+ },
+ "world_far_roof_1": {
+  "baseColor": [
+   0.11,
+   0.11,
+   0.115,
+   1.0
+  ],
+  "roughness": 0.92,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.11,
+   0.11,
+   0.115
+  ],
+  "surface": 0
+ },
+ "world_far_roof_2": {
+  "baseColor": [
+   0.4,
+   0.4,
+   0.39,
+   1.0
+  ],
+  "roughness": 0.85,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.4,
+   0.4,
+   0.39
+  ],
+  "surface": 0
+ },
+ "world_far_roof_3": {
+  "baseColor": [
+   0.22,
+   0.2,
+   0.185,
+   1.0
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.22,
+   0.2,
+   0.185
+  ],
+  "surface": 0
+ },
+ "world_far_yard": {
+  "baseColor": [
+   0.105,
+   0.115,
+   0.062,
+   1.0
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.105,
+   0.115,
+   0.062
+  ],
+  "surface": 5
+ },
+ "world_far_leaf_1": {
+  "baseColor": [
+   0.36,
+   0.2,
+   0.045,
+   1.0
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.36,
+   0.2,
+   0.045
+  ],
+  "surface": 11
+ },
+ "world_far_leaf_2": {
+  "baseColor": [
+   0.33,
+   0.105,
+   0.03,
+   1.0
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.33,
+   0.105,
+   0.03
+  ],
+  "surface": 11
+ },
+ "world_far_leaf_3": {
+  "baseColor": [
+   0.055,
+   0.085,
+   0.035,
+   1.0
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.055,
+   0.085,
+   0.035
+  ],
+  "surface": 11
+ },
+ "world_far_ground": {
+  "baseColor": [
+   0.12,
+   0.115,
+   0.095,
+   1
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.12,
+   0.115,
+   0.095
+  ],
+  "surface": 6
+ },
+ "world_far_wall": {
+  "baseColor": [
+   0.32,
+   0.27,
+   0.235,
+   1
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "averageAlbedo": [
+   0.32,
+   0.27,
+   0.235
+  ],
+  "surface": 1
+ },
+ "world_far_tower": {
+  "baseColor": [
+   0.3,
+   0.33,
+   0.36,
+   1
+  ],
+  "roughness": 0.35,
+  "metallic": 0.2,
+  "averageAlbedo": [
+   0.3,
+   0.33,
+   0.36
+  ],
+  "surface": 4
+ },
+ "world_far_glass": {
+  "baseColor": [
+   0.1,
+   0.145,
+   0.19,
+   1
+  ],
+  "roughness": 0.12,
+  "metallic": 0.4,
+  "averageAlbedo": [
+   0.1,
+   0.145,
+   0.19
+  ],
+  "surface": 4
+ }
+}
