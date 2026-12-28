@@ -1,5 +1,11 @@
 # HuskyFight
 
+[Trailer](#trailer) · [Play](#play) · [Build](#build) · [Read more](#read-more) · [If something goes wrong](#if-something-goes-wrong)
+
+## Trailer
+
+[**▶ Watch the trailer on YouTube**](https://youtu.be/I6gwLJzHpWY)
+
 A battle royale for the Mac, set on a 1:1 model of Northeastern University's Boston campus. Forty players jump from an airship with nothing, search real buildings for gear, and fight while a snowstorm closes in. Play against bots or with others on the same network.
 
 Unofficial and fan-made. Not affiliated with Northeastern University.
