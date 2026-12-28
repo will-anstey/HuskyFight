@@ -4,7 +4,7 @@ import simd
 public enum AudioGait: Int, Sendable { case walk = 0, run, crouch }
 
 /// Raw values equal `ContainerState.kind`.
-public enum AudioContainer: UInt8, Sendable { case bin = 1, locker, vending, crate }
+public enum AudioContainer: UInt8, Sendable { case bin = 1, locker, vending, crate, bed }
 
 public enum AudioDoor: Int, Sendable {
   case wood = 0, metal, glass
@@ -188,7 +188,7 @@ extension AudioEngine {
       emit((k.rawValue < 10 ? "pickup.weapon" : Names.pickup[k]) ?? "pickup.weapon", at: p, db: -4, pitch: 0.86, occlusion: o)
 
     case .opened(let k, let p):
-      let s: Sound = switch k { case .bin: "bin.open"; case .locker: "locker.open"; case .vending: "vending.clunk"; case .crate: "crate.open" }
+      let s: Sound = switch k { case .bin: "bin.open"; case .locker: "locker.open"; case .vending: "vending.clunk"; case .crate, .bed: "crate.open" }
       emit(s, at: p, occlusion: o)
 
     case .door(let k, let opening, let p): emit(Names.doors[k.rawValue][opening ? 0 : 1], at: p, occlusion: o)

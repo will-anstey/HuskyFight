@@ -239,8 +239,8 @@ public struct LightDef: BitwiseCopyable, Sendable {
   public var section: Int { Int(sizeSection.z) }
 }
 
-/// Row values of the chunk array "loot_kind".
-public enum LootSpotKind: UInt8, Sendable { case floor = 0, bin = 1, locker = 2, vending = 3 }
+/// Row values of the chunk array "loot_kind". 4 is taken by the supply crate, see ContainerState. A bed lies at its middle and faces its open side.
+public enum LootSpotKind: UInt8, Sendable { case floor = 0, bin = 1, locker = 2, vending = 3, bed = 5 }
 
 /// One row of Assets/characters/roster.json
 public struct SkinDef: Codable, Sendable, Identifiable {

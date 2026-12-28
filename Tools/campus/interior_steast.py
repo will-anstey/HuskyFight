@@ -38,7 +38,20 @@ def draw(plan):
     G.draw(B, {**G.T["stetson_east"], "must": {(2, 4): baths}}, levels=(2, 3, 4))
     ground(Draw(B, 1))
     B.later.append(lambda: hall(B))
+    B.last.append(lambda: under_the_bed(B))
     return B
+
+
+def under_the_bed(B, num="249", kind=5):
+    """Somebody in this room hides things under the bed on the right as one comes in. The mark lies at the middle of the bed and faces its open side."""
+    s = next(s for fl in B.floors.values() for s in fl.spaces if s.num == num)
+    y, middle = next(fl.y for fl in B.floors.values() if s in fl.spaces), np.array(s.poly.centroid.coords[0])
+    door = min((np.array(d["position"][0]) for d in B.doors if abs(d["position"][1] - y) < 0.1), key=lambda p: s.poly.distance(shapely.Point(p)))
+    side = right(yaw_of(middle - door))
+    beds = [i for i in B.inst if i[0].startswith("bed_dorm") and abs(i[2] - y) < 0.1 and s.poly.contains(shapely.Point(i[1], i[3]))]
+    b = max(beds, key=lambda i: float((np.array([i[1], i[3]]) - middle) @ side))
+    out = right(b[4])
+    B.drop(b[1], b[3], y, kind, yaw_of(out if out @ side < 0 else -out))
 
 
 def ground(D):

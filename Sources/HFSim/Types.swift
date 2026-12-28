@@ -268,7 +268,7 @@ public struct WorldItem: Codable, Sendable, Identifiable, Equatable {
 
 public struct ContainerState: Codable, Sendable, Identifiable, Equatable {
   public var id: UInt32
-  /// 1 bin, 2 locker, 3 vending, as in LootSpotKind, and 4 supply crate.
+  /// 1 bin, 2 locker, 3 vending, 5 bed, as in LootSpotKind, and 4 supply crate.
   public var kind: UInt8
   public var position: SIMD3<Float>
   public var yaw: Float
@@ -276,6 +276,8 @@ public struct ContainerState: Codable, Sendable, Identifiable, Equatable {
   /// Downward speed while a supply crate hangs from its parachute, 0 once it stands.
   public var fallSpeed: Float = 0
   public static let supplyCrate: UInt8 = 4
+  /// The bed itself belongs to the building, this is only what lies under it.
+  public static let bed = LootSpotKind.bed.rawValue
   public init(id: UInt32, kind: UInt8, position: SIMD3<Float>, yaw: Float) { self.id = id; self.kind = kind; self.position = position; self.yaw = yaw }
 }
 

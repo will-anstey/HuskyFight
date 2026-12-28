@@ -237,7 +237,7 @@ extension HUDLayout {
     switch what {
     case let .item(stack, replacing): itemCard(stack, replacing, a)
     case let .container(kind):
-      let label = switch kind { case .bin: "Search the bin"; case .locker: "Open the locker"; case .vending: "Shake the vending machine"; case .floor: "Search" }
+      let label = switch kind { case .bin: "Search the bin"; case .locker: "Open the locker"; case .vending: "Shake the vending machine"; case .bed: "Search under bed"; case .floor: "Search" }
       action(binding(.interact), label, a)
     case .supplyCrate: action(binding(.interact), "Open the supply crate", a, Theme.amber)
     case let .door(open): action(binding(.interact), open ? "Close the door" : "Open the door", a)

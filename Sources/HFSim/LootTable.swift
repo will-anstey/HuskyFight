@@ -50,6 +50,16 @@ enum LootTable {
     return out
   }
 
+  /// What somebody has been hiding under their bed: the best of everything, and plenty of it. The best comes first.
+  static let hoard: [ItemStack] = {
+    func full(_ k: ItemKind) -> ItemStack { ItemStack(k, rarity: .legend, count: Arsenal.stackLimit(k)) }
+    let arms = [ItemKind.icicle, .teeCannon, .blizzard, .slapshot, .snowblower, .flurry, .frostbite, .hockeyStick].map { weapon($0, .legend) }
+    let pads = ItemStack(.goaliePads, rarity: .legend, loaded: Int(Arsenal.armorCapacity(.goaliePads)))
+    let care = [ItemKind.carePackage, .handWarmers, .icedCoffee, .pizzaSlice].map(full), fun = [ItemKind.slushBomb, .steamCan, .squeakyToy].map(full)
+    let ammo = Arsenal.ammoLimit.indices.map { ItemStack(ItemKind(rawValue: UInt8(50 + $0))!, count: Arsenal.ammoLimit[$0]) }
+    return arms + [pads, care[0], care[0]] + arms + [pads, care[0], pads] + care + fun + ammo + fun + ammo
+  }()
+
   static func weapon(_ k: ItemKind, _ r: Rarity) -> ItemStack { ItemStack(k, rarity: r, loaded: Arsenal.weapon(k, r).magazine) }
   static func fullArmor(_ k: ItemKind) -> ItemStack {
     ItemStack(k, rarity: k == .hoodie ? .sophomore : k == .parka ? .junior : .senior, loaded: Int(Arsenal.armorCapacity(k)))

@@ -107,6 +107,7 @@ struct SceneBuilder {
         beacons[c.id] = time + 12.4
         f.effects.append(EffectEvent(.supplyBeacon, at: c.position, color: EffectMapper.supplies, scale: 0.7))
       }
+      if c.kind == ContainerState.bed { continue }
       let mesh = switch c.kind {
       case 1: c.opened ? "bin_open" : "bin_closed"
       case 2: c.opened ? "locker_open" : "locker_closed"

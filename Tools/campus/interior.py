@@ -60,6 +60,8 @@ def make(plan, decorate=True):
     if decorate:
         import interior_unblock
         interior_unblock.repair(B)
+        for f in B.last:
+            f()
     return B
 
 

@@ -29,8 +29,10 @@ public enum Interactions {
         best = .item(id: item.id, stack: item.stack, replacing: old)
       }
       for i in state.containers.indices where !state.containers[i].opened && state.containers[i].fallSpeed == 0 {
-        let k = state.containers[i], q = k.position + SIMD3(0, 0.8, 0)
+        let k = state.containers[i], isBed = k.kind == ContainerState.bed, q = k.position + SIMD3(0, isBed ? 0.45 : 0.8, 0)
         guard simd_distance_squared(q, chest) < (reach + 0.3) * (reach + 0.3) else { continue }
+        // Nobody gets a hint about a bed who does not look at it.
+        if isBed, simd_dot(look, simd_normalize(q - eye)) < 0.7 { continue }
         let s = score(q)
         // A container may be solid itself, so look at the space in front of it and above it.
         guard s < lowest, c.lineOfSight(from: eye, to: q + forward(yaw: k.yaw) * 0.6, mask: .all) || c.lineOfSight(from: eye, to: k.position + SIMD3(0, 1.4, 0), mask: .all) else { continue }

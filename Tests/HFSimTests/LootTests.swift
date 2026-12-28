@@ -136,6 +136,25 @@ import simd
     }
   }
 
+  @Test func theBestThingsLieUnderABed() {
+    let a = Arena([Self.here]), at = Self.here + SIMD3(0, 0, -1.1)
+    a.sim.debugEdit { $0.containers = [ContainerState(id: 500, kind: ContainerState.bed, position: at, yaw: .pi)]; $0.nextID = 501 }
+    // It gives nothing away to somebody who looks elsewhere.
+    a.input(0) { $0.yaw = .pi; $0.pitch = -0.8 }
+    a.step(1)
+    #expect(a.sim.interaction(for: a.ids[0]) == nil)
+    a.input(0) { $0.yaw = 0 }
+    a.step(1)
+    #expect(a.sim.interaction(for: a.ids[0]) == .container(id: 500, kind: ContainerState.bed))
+    a.tap(0, .interact)
+    let found = a.sim.state.items.map(\.stack)
+    #expect(found.count >= 40 && found.allSatisfy { $0.kind.isAmmo || $0.rarity == .legend })
+    #expect(Set(found.map(\.kind).filter(\.isWeapon)).count == 8 && found.contains { $0.kind == .goaliePads })
+    a.step(150)
+    #expect(a.sim.state.items.allSatisfy { $0.velocity == .zero && simd_distance($0.position, at) < 4.5 })
+    #expect(a.sim.interaction(for: a.ids[0]) != .container(id: 500, kind: ContainerState.bed))
+  }
+
   @Test func whoIsOutLeavesEverythingBehind() {
     let a = Arena([Self.here, Self.here + SIMD3(20, 0, 0), Self.here + SIMD3(30, 0, 0)])
     a.give(1, Arena.gun(.blizzard, .senior), ItemStack(.pizzaSlice, count: 3), reserve: 7)

@@ -52,6 +52,7 @@ class Builder:
         for c in self.cores:
             c.floors = list(c.floors)
         self.later = []              # callables run when all storeys are written
+        self.last = []               # callables run after interior_unblock, when nothing moves any more
         self.notes = []
         self.default_draw = 60.0
         W = plan.wall

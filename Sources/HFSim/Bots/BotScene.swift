@@ -195,7 +195,8 @@ final class BotMap: @unchecked Sendable {
       for i in b * 128..<min(n, b * 128 + 128) {
         let s = world.lootSpots[i], front = s.kind == .floor ? s.position : s.position + forward(yaw: s.yaw) * 0.8
         let stand = nav.nearest(front, reach: 1.5)
-        out[i] = Spot(stand: stand ?? s.position, position: s.position, kind: s.kind.rawValue, tier: s.tier, site: -1, valid: stand != nil)
+        // What lies under a bed is for people to find.
+        out[i] = Spot(stand: stand ?? s.position, position: s.position, kind: s.kind.rawValue, tier: s.tier, site: -1, valid: stand != nil && s.kind != .bed)
       }
     }
     var spots = Array(slots[0..<n]), sites: [Site] = []

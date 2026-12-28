@@ -207,6 +207,7 @@ extension Simulation {
     let c = state.containers[k]
     state.containers[k].opened = true
     events.append(.containerOpened(id: c.id, position: c.position))
+    if c.kind == ContainerState.bed { emptyBed(c); return }
     // Things fly towards whoever opens it, where there is certainly room.
     let to = state.players[i].position - c.position, l = simd_length(SIMD2(to.x, to.z))
     let d = l > 0.1 ? SIMD3(to.x / l, 0, to.z / l) : forward(yaw: c.yaw), from = c.position + d * min(0.5, l * 0.5) + SIMD3(0, 0.95, 0)
@@ -215,6 +216,24 @@ extension Simulation {
       for (n, s) in all.enumerated() {
         let side = (Float(n) - Float(all.count - 1) / 2) * 0.75, r = SIMD3(-d.z, 0, d.x)
         toss(s, from: from, velocity: d * g.float(1.1, 1.7) + r * side + SIMD3(0, 2.4, 0), yaw: g.float(-.pi, .pi))
+      }
+    }
+  }
+
+  /// Everything pours out from under the open side of a bed and covers the floor beside it.
+  private func emptyBed(_ c: ContainerState) {
+    let out = forward(yaw: c.yaw), along = right(yaw: c.yaw), edge = c.position + out * 0.65 + SIMD3(0, 0.3, 0)
+    // How far the floor goes on towards the head and the foot of the bed.
+    func room(_ d: SIMD3<Float>) -> Float { max((collision.sphereCast(from: edge + out * 0.4, direction: d, radius: 0.2, maxDistance: 3.4)?.distance ?? 3.4) - 0.15, 0.6) }
+    let low = -room(-along), high = room(along), all = LootTable.hoard, rows = 4, columns = (all.count + rows - 1) / rows
+    var places = (0..<rows * columns).map { SIMD2(low + (high - low) * (Float($0 / rows) + 0.5) / Float(columns), 0.15 + 0.36 * Float($0 % rows)) }
+    // The best things stay closest to the bed.
+    places.sort { simd_length_squared($0) < simd_length_squared($1) }
+    withRandom { g in
+      for (s, p) in zip(all, places) {
+        let start = simd_clamp(p.x, -0.8, 0.8), from = edge + along * start, up = g.float(2.2, 3), time = (up + (up * up + 28 * 0.3).squareRoot()) / 14
+        let way = along * (p.x - start + g.float(-0.06, 0.06)) + out * (p.y + g.float(-0.06, 0.06))
+        toss(s, from: from, velocity: way / time + SIMD3(0, up, 0), yaw: g.float(-.pi, .pi))
       }
     }
   }
