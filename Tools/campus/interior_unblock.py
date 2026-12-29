@@ -339,10 +339,11 @@ def climbs_out(C_, y, boxes):
 
 
 def things_of(B):
-    out = []
+    """All boxes of furniture. The last value: goes only when nothing else helps, like everything that stands on a real floor plan (B.fixed)."""
+    out, fixed = [], getattr(B, "stay", ())
     for b in C.prop_boxes(B):
         name = B.inst[b[7]][0] if b[7] >= 0 else "bin"
-        out.append((*b, any(name.startswith(w) or w in name for w in LATE)))
+        out.append((*b, b[7] in fixed or any(name.startswith(w) or w in name for w in LATE)))
     return out
 
 
@@ -516,7 +517,7 @@ class Tidy:
         near, S = [], self.S
         P = np.stack([x, z], 1)[np.linspace(0, len(x) - 1, min(len(x), 12)).astype(int)]
         for i, bs in self.own.items():
-            if i >= 0 and self.tall(bs) and not any(w in self.B.inst[i][0] for w in LATE):
+            if i >= 0 and self.tall(bs) and i not in self.B.stay and not any(w in self.B.inst[i][0] for w in LATE):
                 d = min(self.gap(t, p) for t in bs for p in P)
                 if d < 0.6:
                     near.append((0 if self.B.inst[i][0].startswith(LIGHT) else 1, d, i))
@@ -599,7 +600,8 @@ class Tidy:
                 if p[1] < y - 0.25:                               # down in a pit, which `Places` does not know
                     B.loot[i] = (*[float(v) for v in p], *l[3:])
                     continue
-            if seen(Q, A[K != -1 - i], p, l[4], l[3]) >= 14:
+            real = ("loot", *l[:3]) in getattr(B, "fixed", ())     # in the recess where the floor plan has it: a few places in front are enough
+            if seen(Q, A[K != -1 - i], p, l[4], l[3]) >= (6 if real else 14):
                 B.loot[i] = (*p, *l[3:])
                 continue
             if jj is None:
@@ -666,6 +668,7 @@ def orphans(B, S, gone, things, boxes, fl):
 def repair(B):
     """Removes instances from B.inst. Leaves B.removed (names) and B.shut (storey, space) behind."""
     B.removed, B.shut = [], []
+    B.stay = {i for i, t in enumerate(B.inst) if t[:4] in getattr(B, "fixed", ())}
     boxes = np.array([b[:7] for b in B.col.boxes], float).reshape(-1, 7)
     tris = np.array(B.col.tris, float).reshape(-1, 9)
     ty0, ty1 = tris[:, 1::3].min(1), tris[:, 1::3].max(1)
@@ -681,6 +684,8 @@ def repair(B):
             did = False
             for w in ways:
                 for i in S.blockers(w):
+                    if soft and i in B.stay:                      # the way only brushes past it
+                        continue
                     did = True
                     if i < 0:                                     # a container with loot
                         spots.add(-1 - i)

@@ -46,6 +46,43 @@ def write(mesh, mat, s, p, r, y, h):
         x += a * h
 
 
+# the same colours without cut-outs, for lettering made of true shapes
+SOLID = {"int_text_white": "plastic_white", "int_text_dark": "int_wall_charcoal", "int_text_accent": "drywall_red", "int_text_black": "plastic_black"}
+
+
+def can(s):
+    """Does `cut` know every character of s?"""
+    import matthews_base as M
+    M.lettering(" ", 1.0)                                     # reads the table
+    return all(c in M._glyphs or c in "\u2190\u2191\u2192\u2193" for c in s)
+
+
+def cut(s, h):
+    """(polygon, width) of a line of lettering as true shapes, base line at y = 0. The thin strokes of `write` are cut out of a picture:
+    seen from the side or from far away they break up into specks, these do not."""
+    import shapely
+    from matthews_base import lettering
+    from shapely.geometry import LineString
+    out, x, word = [], 0.0, ""
+    for c in s + "\0":
+        if c not in "\u2190\u2191\u2192\u2193\0":
+            word += c
+            continue
+        if word:
+            g, w = lettering(word, h)
+            out.append(shapely.transform(g, lambda p, x=x: p + (x, 0.0)))
+            x, word = x + w, ""
+        if c != "\0":                                          # an arrow: a line of the thickness of the letters with a pointed head
+            d = {"\u2190": (-1, 0), "\u2191": (0, 1), "\u2192": (1, 0), "\u2193": (0, -1)}[c]
+            L, k, m = 0.42 * h, 0.31 * h, np.array((x + 0.46 * h, 0.48 * h))
+            d, q = np.array(d, float), np.array((-d[1], d[0]), float)
+            tip = m + d * L
+            out += [LineString([m - d * L, tip - d * 0.05 * h]).buffer(0.055 * h, cap_style="flat"),
+                    LineString([tip - (d - q) * k, tip, tip - (d + q) * k]).buffer(0.055 * h, cap_style="flat", join_style="mitre")]
+            x += 0.92 * h
+    return shapely.simplify(shapely.union_all(out), min(0.007 * h, 0.002)), x
+
+
 def icon(name, s):
     """Our own pictograms."""
     from PIL import Image, ImageDraw

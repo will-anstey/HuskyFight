@@ -12,11 +12,13 @@ import interior_furnish as F
 import interior_generic as G
 import interior_kit as K
 import interior_programs as pr
+import interior_props as props
 import interior_sets as T
 from interior_builder import Builder
 from interior_geom import TAG, fwd, polygons, right, yaw_of
 from interior_hero import Draw
 from interior_layout import Spec as S
+from interior_propset import bevel
 from interior_room import obb
 
 WHITE, OAK, WALNUT, SLATE = "drywall_white", "wood_panel_oak", "wood_panel_walnut", "int_slate_tile"
@@ -40,9 +42,8 @@ def side(R, d, low=0.85, high=2.1, need=1.0):
 
 def words(R, text, wall, y=2.2, h=0.2, mat="int_text_dark", at=0.5, off=0.02):
     """Lettering on a wall (edge, from, to), as large as h but not wider than the free stretch."""
-    from interior_text import width
     e, a, b = wall
-    k = min(1.0, (b - a - 0.3) / max(width(text, h), 1e-3))
+    k = min(1.0, (b - a - 0.3) / max(R.B.wide(text, h), 1e-3))
     R.B.sign(R.mesh, text, e.at(a + (b - a) * at, off), -right(e.yaw), R.y + y, h * k, mat)
 
 
@@ -68,9 +69,9 @@ def slot(R, p, q, w=0.24, k=4.0, color=DAY, y=None):
 
 
 def slots(step=2.6, along="x", L=2.4, gap=1.4, k=4.0, w=0.24, color=DAY, margin=0.5):
-    """Ceiling light for a room: rows of such lines."""
+    """Ceiling light for a room: rows of such lines along x, z or the room's own axis."""
     def f(R):
-        d, n = (np.array([1.0, 0.0]), np.array([0.0, 1.0])) if along == "x" else (np.array([0.0, 1.0]), np.array([1.0, 0.0]))
+        d, n = (R.d, R.n) if along == "room" else (np.array([1.0, 0.0]), np.array([0.0, 1.0])) if along == "x" else (np.array([0.0, 1.0]), np.array([1.0, 0.0]))
         c = shapely.get_coordinates(R.net)
         (u0, u1), (v0, v1) = ((x.min() + margin, x.max() - margin) for x in (c @ d, c @ n))
         nu, nv = max(1, round((u1 - u0 + gap) / (L + gap))), max(1, round((v1 - v0) / step))
@@ -172,8 +173,8 @@ def laundry(R):
     R.containers(3, 1)
 
 
-def desk(R, near=None, yaw=None, name=None, mat=WALNUT, far=4.0, avoid=()):
-    """Proctor desk in front of a clad wall. It stands where whoever comes in passes it, and never in the way."""
+def desk(R, near=None, yaw=None, name=None, mat=WALNUT, far=4.0, avoid=(), seat=-0.5):
+    """Proctor desk in front of a clad wall. It stands where whoever comes in passes it, and never in the way. seat: where its chair stands, from the middle along the wall."""
     door = np.asarray(R.door_point() if near is None else near, float)
     cand = []
     for e in R.walls(3.0, ("wall", "outer")):
@@ -189,7 +190,7 @@ def desk(R, near=None, yaw=None, name=None, mat=WALNUT, far=4.0, avoid=()):
         return desk_free(R, door, name, mat, far)
     _, _, e, a, b, s = min(cand)
     R.put("desk_front", e.at(s, 1.5), e.yaw)
-    R.put("chair_task", e.at(s - 0.5, 0.66), e.yaw + 0.25, check=False)
+    R.put("chair_task", e.at(s + seat, 0.66), e.yaw + 0.25, check=False)
     w = (e, max(a, s - 2.3), min(b, s + 2.3))
     if mat and not e.windows:
         panel(R, w, 0.0, min(R.h - 0.05, 2.6), mat)
@@ -228,7 +229,7 @@ def desk_free(R, door, name, mat, far):
     return True
 
 
-def reception(name, extra=("vending", "kiosk_info", "notice_board"), color="black", mat=WALNUT, near=None, yaw=None, sofas=1, more=None):
+def reception(name, extra=("vending", "kiosk_info", "notice_board"), color="black", mat=WALNUT, near=None, yaw=None, sofas=1, more=None, seat=-0.5):
     """Lobby of a hall: desk with somebody on duty day and night, a seat to wait on, machines."""
     def f(R):
         for d in R.doors:
@@ -237,7 +238,7 @@ def reception(name, extra=("vending", "kiosk_info", "notice_board"), color="blac
         for e in R.E:
             if e.kind == "open":
                 R.clear(e.at(e.L / 2, 0.5), e.L, 1.0, e.yaw)
-        desk(R, near, yaw, name, mat)
+        desk(R, near, yaw, name, mat, seat=seat)
         if more:
             more(R)
         done = 0
@@ -721,16 +722,6 @@ def known(sp, **kw):
     return c
 
 
-def institute(shift=0):
-    """Offices of the institute in the north bar, flats in the south bar."""
-    rooms, flats = _institute(shift), pr.apartments(shift)
-    return lambda cell, rem: (flats if cell.mid()[1] > 47.5 else rooms)(cell, rem)
-
-
-def _institute(shift=0):
-    return pr.Fill([known(pr.SUITE, name="Institute Offices"), known(pr.SEM), known(pr.SUITE, name="Institute Offices")], [known(pr.OFF), known(pr.OFF), known(pr.CONF)], [pr.STO], None, shift)
-
-
 def ground(shift=0):
     """Ground floors: common rooms rather than flats."""
     return pr.Fill([known(pr.SEM), known(pr.CLASS), pr.READING, known(pr.SEM)], [pr.STUDY, known(pr.OFF), pr.STUDY], [pr.STO], [pr.READING, pr.GAMES], shift)
@@ -807,6 +798,127 @@ def pictures(R, walls, step=1.9, w=1.15, seed=61, colors=None):
                 R.take(obb(q[0], q[1], w / 2, 0.05, e.yaw, 0.9, 2.2))
 
 
+def wall_at(R, x, z):
+    """The wall that runs past a point, and how far along it that is."""
+    p = np.array((x, z), float)
+    e = min(R.walls(0.5), key=lambda e: float(np.hypot(*(e.at(np.clip((p - e.p) @ e.d, 0.0, e.L)) - p))))
+    return e, float((p - e.p) @ e.d)
+
+
+def hung(R, e, name, s, gap=0.25):
+    """Board or screen with bare wall on both sides: nothing tall and nothing that hangs comes closer than the gap."""
+    o = obb(*e.at(s, 0.06), props.size(name)[0] / 2 + gap, 0.06, e.yaw, 0.8, 2.1)
+    if not R.free(o, False, False) or not R.stand(e, name, s):
+        return False
+    R.take(o)
+    return True
+
+
+def side_by_side(R, e, s, *names):
+    """Things along the wall e one beside the other, from s on. Returns where they end."""
+    for n in names:
+        R.stand(e, n, s + props.size(n)[0] / 2)
+        s += props.size(n)[0] + 0.02
+    return s
+
+
+def row(R, names, near=None):
+    """Shelves and cabinets side by side at one of the inner walls, if possible from a corner on, where it is far from the door or near a point. The last ones are left out if it gets too long."""
+    while names:
+        w, h, cand = sum(props.size(n)[0] + 0.02 for n in names), max(props.size(n)[2] for n in names), []
+        for e, a, b in R.spots(w + 0.02, 0.0, h, 0.02, R.walls(1.0, ("wall",))):
+            for s in (a, *np.arange(a + 0.2, b - w, 0.2), b - w):
+                if R.free(obb(*e.at(s + w / 2, 0.32), w / 2 - 0.02, 0.31, e.yaw, 0.0, h)):
+                    d = np.hypot(*(e.at(s + w / 2) - (R.door_point() if near is None else near)))
+                    cand.append((float(d if near is not None else -d) - (1.5 if s < 0.03 or s + w > e.L - 0.03 else 0.0), len(cand), e, s))
+        if cand:
+            _, _, e, s = min(cand, key=lambda c: c[:2])
+            return side_by_side(R, e, s, *(names if s < 0.03 else names[::-1]))                 # the tall ones in the corner
+        names = names[:-1]
+
+
+def in_row(R, f, *names):
+    """Furnishes the room with f, but what f would spread along the walls under these names stands in one row."""
+    plain, held = R.on_wall, {}
+
+    def on_wall(name, *a, n=1, **k):
+        if name not in names:
+            return plain(name, *a, n=n, **k)
+        held[name] = n
+        if len(held) == len(names):
+            row(R, [x for x in names for _ in range(held[x])])
+    R.on_wall = on_wall
+    f(R)
+    del R.on_wall
+
+
+def low_shelves(R, e, s, n, seed):
+    """Low shelves side by side from s on, framed pictures above them."""
+    L = side_by_side(R, e, s, *["shelf_low"] * n) - s
+    for i in range(k := max(1, round(L / 1.7))):
+        painting(R, (e, s, s + L), min(1.3, L / k - 0.24), 0.8, 1.32, seed + i, at=(i + 0.5) / k)
+    R.take(obb(*e.at(s + L / 2, 0.05), L / 2 + 0.3, 0.05, e.yaw, 1.2, 2.3))
+
+
+def board_table(R, c, d, n, deep=1, chair="chair_task", ends=(-1, 1)):
+    """Seminar tables pushed together, n in a row along d and one or two deep, with chairs on both sides and at the ends."""
+    c, d = np.asarray(c, float), np.asarray(d, float)
+    o, a, k = np.array([-d[1], d[0]]), math.atan2(d[1], d[0]), ((0.0,), (-0.46, 0.46))[deep - 1]
+    seat = lambda p, to: R.put(chair, p, yaw_of(to) + R.rnd.uniform(-0.17, 0.17), pad=-0.03)
+    for i in range(n):
+        for j in k:
+            R.put("table_seminar", c + d * (i - (n - 1) / 2) * 1.82 + o * j, a)
+    for i in range(2 * n):
+        for s in (-1, 1):
+            seat(c + d * (i - n + 0.5) * 0.91 + o * s * (0.46 * deep + 0.34), -o * s)
+    for s in ends:
+        for j in k:
+            seat(c + d * s * (0.91 * n + 0.34) + o * j, -d * s)
+
+
+def meeting(wall, tables, hang, shelves, chair="chair_task"):
+    """Furnisher for a meeting room, laid out from the wall on the side `wall`, which one sees from inside, places from left to right. tables: (place, distance of
+    the middle from the wall, along it or out into the room, tables in a row, how many deep, ends with chairs), 0 in a row is a round table; hang: (board or screen, place);
+    shelves: low ones at another wall (x, z of their start, number)."""
+    def f(R):
+        e = side(R, wall)[0]
+        for name, s in hang:
+            hung(R, e, name, s)
+        for s, v, way, n, deep, ends in tables:
+            if n:
+                board_table(R, e.at(s, v), dict(along=e.d, out=e.n)[way], n, deep, chair, ends)
+            else:
+                F.round_table(R, e.at(s, v), "table_round", chair, 4)
+        x, z, n = shelves
+        low_shelves(R, *wall_at(R, x, z), n, 150 + int(x))
+        rest = [x for x in R.walls(1.2) if x is not e]
+        R.on_wall("plant_pot", rest, near=R.far_corner(), low=True)
+        F.posters(R, 1, rest)
+    return f
+
+
+def study_room(hang, shelves, sofa=None):
+    """Furnisher for a study room: tables for four with lamps, boards and screens (name, x, z), a row of low shelves (x, z of its start, number), a sofa with armchairs (x, z, colour)."""
+    def f(R):
+        for name, x, z in hang:
+            e, s = wall_at(R, x, z)
+            hung(R, e, name, s)
+        x, z, n = shelves
+        low_shelves(R, *wall_at(R, x, z), n, 150 + int(x))
+        if sofa:
+            e, s = wall_at(R, *sofa[:2])
+            F.sofa_group(R, e.at(s, 0.5), e.yaw, sofa[2])
+        keep = len(R.keep)
+        for x in R.walls(2.0):                                           # nobody can sit with the back right at a wall
+            R.clear(x.at(x.L / 2, 0.15), x.L, 0.3, x.yaw)
+        T.tables(R, "table_study", ("chair_task", "chair_cafe_wood"), 2, 3.4, 2.7, skip=0.0, quarter=R.W < R.D)
+        del R.keep[keep:]
+        R.on_wall("plant_pot", n=2, low=True)
+        F.posters(R, 1)
+        F.bins(R)
+    return f
+
+
 def heritage(R):
     """Room with the collection of the institute: pictures on white walls, glass cases and benches in the middle."""
     e = max(R.walls(4.0), key=lambda e: e.windows)
@@ -816,60 +928,71 @@ def heritage(R):
     for i, k in enumerate((-2.3, 0.0, 2.3)):
         vitrine(R, c + u * k - v * 1.0, a, 7 + i)
     for k in (-1.3, 1.3):
-        q = c + u * k + v * 0.9
-        if R.put_box(q, 1.8, 0.62, a, 0.46):
-            R.solid_box("wood_dark", q, 0.0, 0.1, 1.6, 0.44, a, collide=False, mark=False)
-            R.solid_box("int_fabric_charcoal", q, 0.1, 0.46, 1.8, 0.6, a, TAG["fabric"], skip="", mark=False)
-    for k, o in ((-3.4, 0.4), (3.5, 0.6)):
+        bench(R, c + u * k + v * 0.9, a)
+    for k, o in ((-3.0, 1.2), (3.5, 0.6)):
         R.put("sculpture_plinth", c + u * k + v * o, a, pad=0.2)
     R.on_wall("plant_pot", n=1, low=True)
 
 
 def obryant(R):
-    """Lobby of the institute: oak wall with the doors of the Cabral Center, framed pictures, lockers, a desk."""
+    """Lobby of the institute: oak wall with the doors of the Cabral Center, framed pictures, lockers, a desk, a small exhibition."""
     B, m, y = R.B, R.mesh, R.y
     for d in R.doors:
         R.clear(d[0] + d[1] * 1.4, d[2] + 0.4, 2.8, d[3].yaw)
-    w = side(R, "w", 0.1, 2.5)
+    d = desk(R, mat=None, far=6.0)
+    if d:
+        words(R, "O'BRYANT INSTITUTE", (d[0], d[1] - 2.2, d[1] + 2.2), 2.52, 0.2, "int_text_dark", off=0.062)
     for e in R.walls(1.5):
-        if e.n @ np.array((1.0, 0.0)) > 0.8:                             # the wall of the Cabral Center
-            for a, b in e.free(0.0, 2.4, 0.04):
-                if b - a > 0.5:
-                    panel(R, (e, a, b), 0.0, R.h - 0.05, OAK, 0.05)
-                    k = max(1, round((b - a) / 1.2))
-                    for i in range(1, k):                                # joints between the panels
-                        q = e.at(a + (b - a) * i / k, 0.056)
-                        m.box("wood_dark", q[0], q[1], y, y + R.h - 0.05, 0.02, 0.006, e.yaw, "kb")
-            for d in R.doors:
-                if d[3] is e and d[2] > 1.5:
-                    s = float((np.asarray(d[0]) - e.p) @ e.d)
-                    words(R, "CABRAL CENTER", (e, s - 1.2, s + 1.2), 2.48, 0.23, "int_text_dark", off=0.035)
-    desk(R, name="O'BRYANT INSTITUTE", mat="int_wood_cherry", far=6.0)
-    for i, x in enumerate((57.6, 59.9, 62.2)):                           # small exhibition between the corridor and the glass
+        if e.n[0] < 0.99:                                                # oak only on the long wall in the west
+            continue
+        ways = sorted((float((np.asarray(p) - e.p) @ e.d), w / 2 + 0.062) for p, _, w, o in R.doors if o is e)     # with their frames, which the oak runs up to
+        for a, b in zip([0.04] + [s + w for s, w in ways], [s - w for s, w in ways] + [e.L - 0.04]):
+            panel(R, (e, a, b), 0.0, R.h - 0.05, OAK, 0.05)
+            k = max(1, round((b - a) / 1.2))
+            for i in range(1, k):                                        # joints between the panels
+                q = e.at(a + (b - a) * i / k, 0.056)
+                m.box("wood_dark", q[0], q[1], y, y + R.h - 0.05, 0.02, 0.006, e.yaw, "kb")
+        for s, w in ways:
+            panel(R, (e, s - w, s + w), 2.182, R.h - 0.05, OAK, 0.05)
+            if w > 0.8:
+                words(R, "CABRAL CENTER", (e, s - 1.2, s + 1.2), 2.52, 0.2, "int_text_dark", off=0.062)
+        for a, b in e.free(0.0, 2.3, 0.3):
+            on = Face(e.at((a + b) / 2), e.yaw, b - a, 0.112), 0.0, b - a
+            if e.at(b)[1] < 21.0:                                        # beside stair B
+                n = int((b - a) / 0.4)
+                for i in range(n):
+                    k = (a + b) / 2 + (i - (n - 1) / 2) * 0.4
+                    R.container(2, e, k) if i in (2, 7) else R.stand(e, "locker_closed", k, 0.06)
+            elif e.at(a)[1] > 28.0 or e.at(b)[1] > 34.0:
+                n = max(1, int((b - a) / 1.75))
+                for i in range(n):
+                    painting(R, on, 1.25, 0.9, 1.15, 11 + i, at=(i + 0.5) / n)
+                R.take(obb(*e.at((a + b) / 2, 0.06), (b - a) / 2, 0.06, e.yaw, 0.9, 2.2))
+    for p, n, w, o in R.doors:                                           # numbers of the rooms again, in front of the oak
+        if n[0] > 0.8 and o.other is not None and o.other.num:
+            r = right(o.yaw) * -1.0
+            B.sign(m, o.other.num, p + r * (w / 2 + 0.24) + n * 0.058, r, y + 1.52, 0.055, plate=True)
+    for i, x in enumerate((57.6, 59.9, 62.2)):                           # exhibition between the corridor and the glass
         vitrine(R, (x, 19.2), 0.0, 3 + i)
     stele(R, (62.5, 22.3), math.pi / 2 - 0.28, 41, "OUR STORIES")
     stele(R, (62.5, 24.4), math.pi / 2 + 0.28, 52, "OUR STORIES")
-    for i, (p, a) in enumerate((((57.4, 31.6), 0.0), ((58.2, 22.6), math.pi))):
-        F.sofa_group(R, np.array(p), a, ("orange", "black")[i])
-    walls = [e for e in R.walls(2.0) if e.kind == "wall" and not e.door]
-    for i, e in enumerate(walls[:3]):
-        for a, b in e.free(0.8, 2.2, 0.3)[:1]:
-            if b - a > 2.4:
-                for k in range(int((b - a) / 1.7)):
-                    painting(R, (e, a, b), 1.0, 0.8, 1.2, 11 + i * 5 + k, at=(k + 0.5) / int((b - a) / 1.7))
-    T.lockers(R, 1, 12)
+    island(R, (57.8, 16.9), "int_fabric_mustard", 1.05)
+    for p, a, c in (((63.55, 16.1), -math.pi / 2, "teal"), ((57.4, 31.6), 0.0, "orange"), ((63.6, 32.6), -math.pi / 2, "navy")):
+        F.sofa_group(R, np.array(p), a, c)
+    bench(R, (58.6, 24.4), 0.0, 2.4)
     # ring in the floor: our own sign, plain
     c = np.array((58.6, 27.4))
     g = K.ring(c[0], c[1], 1.25, 1.5).union(K.ring(c[0], c[1], 0.5, 0.62))
     m.flat("int_marble_black", g, y + 0.004)
-    K.ring_lamp(R, c, 1.4, R.s.top - 0.28, 2.6)
+    K.ring_lamp(R, c, 1.4, R.s.top - 0.28, 2.6, rose=0.17)
+    mats(R)
     R.on_wall("plant_pot", n=3, low=True)
     R.on_wall("kiosk_info")
     F.bins(R)
 
 
 def cabral(R):
-    """Flat hall for 150 people: rows of black chairs, a low stage with a lectern, framed pictures on white walls, round columns."""
+    """Flat hall for 150 people: rows of black chairs, a low stage with a lectern before an oak wall, framed pictures on white walls."""
     m, B, y = R.mesh, R.B, R.y
     cand = [e for e in R.walls(5.0) if not e.door and e.kind == "wall"] or [e for e in R.walls(4.0) if not e.door]
     e = max(cand, key=lambda e: e.L - 2 * e.windows)
@@ -877,11 +1000,26 @@ def cabral(R):
     q = e.at(mid, 1.35)
     R.solid_box("wood_floor_oak", q, 0, 0.3, min(e.L - 2.4, 7.0), 2.5, e.yaw, TAG["wood"], mark=False)
     R.stand(e, "screen_projector_on", mid)
+    for a, b in e.free(0.3, 2.6, 0.06):                                  # oak behind the stage, slats on both sides of the screen
+        a, b = max(a, mid - 3.5), min(b, mid + 3.5)
+        if b - a > 0.5:
+            panel(R, (e, max(a, mid - 1.5), min(b, mid + 1.5)), 0.3, R.h - 0.02, OAK, 0.02)
+            for u, v in ((a, min(b, mid - 1.5)), (max(a, mid + 1.5), b)):
+                if v - u > 0.4:
+                    panel(R, (e, u, v), 0.3, R.h - 0.02, "wood_dark", 0.02)
+                    K.slats(B, R.key, e.at(u, 0.026), e.at(v, 0.026), y + 0.3, y + R.h - 0.04, 0.12, 0.06, 0.05, OAK)
+    spots(R, [e.at(mid + k, 1.6) for k in (-2.4, 0.0, 2.4)], None, 3.0)
     R.reserve(q, min(e.L - 2.4, 7.0) + 0.3, 2.7, e.yaw, 0.5)
     p = e.at(mid + 2.4, 1.5)
     B.prop("podium", p[0], p[1], e.yaw, y + 0.3, R.key)
     B.col.box(p[0], p[1], y + 0.3, y + 1.6, 0.7, 0.55, e.yaw, TAG["wood"])
-    F.seats(R, e, mid, 4.4, "seat", T.have("chair_shell_black", "chair_cafe_black"), 1.0, 0.62)
+    keep = len(R.keep)
+    for x in R.walls(1.5):                                               # ways round the rows, the widest before the doors to the lobby
+        if x is not e:
+            w = 1.45 if x.n[0] < -0.9 else 1.1
+            R.clear(x.at(x.L / 2, w / 2), x.L, w, x.yaw)
+    F.seats(R, e, mid, 4.3, "seat", T.have("chair_shell_black", "chair_cafe_black"), 1.0, 0.6)
+    del R.keep[keep:]
     for x in [w for w in R.walls(2.5) if w is not e and not w.windows]:
         for a, b in x.free(0.8, 2.2, 0.3):
             n = int((b - a) / 2.0)
@@ -891,16 +1029,60 @@ def cabral(R):
     R.containers(1, 1)
 
 
+def cabral_lamps(R):
+    """Lines of light along the hall. Each row is laid out from wall to wall, because the wall to the lobby stands at an angle to them."""
+    n, g = round((R.D - 0.6) / 2.5), R.net.buffer(-0.45, join_style="mitre")
+    for j in range(n):
+        v = R.v0 + R.D * (j + 0.5) / n
+        q = shapely.get_coordinates(shapely.intersection(g, LineString([R.uv(R.u0, v), R.uv(R.u1, v)])))
+        if len(q) == 2:
+            a, L = min(q, key=lambda p: p @ R.d), float(np.hypot(*(q[1] - q[0])))
+            for i in range(k := round((L + 1.2) / 3.6)):
+                c = a + R.d * L * (i + 0.5) / k
+                slot(R, c - R.d * 1.2, c + R.d * 1.2, 0.24, 4.6)
+
+
+def campus_model(R, c, yaw, w=1.5, d=1.15, scale=1 / 480, at=(-95.0, 30.0)):
+    """Model of the campus on a table: white blocks from the outlines of the real map, this building in red."""
+    import campus_table
+    import plan
+    B, m, y, c = R.B, R.mesh, R.y, np.asarray(c, float)
+    if not R.put_box(c, w, d, yaw, 1.0, 0.05):
+        return
+    R.solid_box("wood_dark", c, 0.0, 0.08, w - 0.2, d - 0.2, yaw, collide=False, mark=False)
+    R.solid_box(OAK, c, 0.08, 0.84, w, d, yaw, TAG["wood"], mark=False)
+    m.box("int_wall_slate", c[0], c[1], y + 0.84, y + 0.85, w - 0.06, d - 0.06, yaw, "b")
+    r, f, o, src = right(yaw), fwd(yaw), B.frame.local(np.array([at]))[0], plan.osm_buildings()
+    board = Polygon([c + r * a * (w / 2 - 0.04) + f * b * (d / 2 - 0.04) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for s in campus_table.table():
+        ids = s["osm"] if isinstance(s["osm"], (list, tuple)) else [s["osm"]]
+        g = shapely.union_all([src[i][1] for i in ids]).simplify(3.0)
+        g = shapely.intersection(shapely.transform(g, lambda p: (B.frame.local(p) - o) * scale + c), board)
+        mat = "drywall_red" if s["id"] == B.plan.id else "plastic_white"
+        for q in polygons(g):
+            K.prism(B, R.key, q, y + 0.85, y + 0.85 + max(5.0, s["roof"]) * scale * 1.3, mat, mat, collide=False)
+
+
 def visitors(R):
-    """Visitor Center: counter for the campus tours, a screen, rows of seats, racks with leaflets."""
-    m, y = R.mesh, R.y
+    """Visitor Center: counter for the campus tours before the south windows, a model of the campus, its name between the restrooms, seats, racks with leaflets."""
     for d in R.doors:
-        R.clear(d[0] + d[1] * 1.4, d[2] + 0.4, 2.8, d[3].yaw)
-    desk(R, name="VISITOR CENTER", mat="drywall_red", far=5.0)
-    R.on_wall("screen_tv", [e for e in R.walls(1.6) if e.kind == "wall"])
-    F.sofa_group(R, np.array((33.6, 55.9)), 0.0, "black")
+        R.clear(d[0] + d[1] * 1.1, d[2] + 0.4, 2.2, d[3].yaw)
+    R.clear((33.4, 49.4), 4.2, 2.2)                                      # the corridor ends here
+    R.put("desk_front", (36.1, 54.9), 0.0)
+    R.put("chair_task", (35.5, 55.75), 0.25, check=False)
+    R.reserve((36.1, 56.0), 4.0, 1.4, 0.0, 0.8)
+    campus_model(R, (34.7, 52.4), 0.0)
+    e = next((e for e in R.walls(0.8) if e.n[0] > 0.9 and e.at(e.L / 2)[1] > 52), None)
+    if e:                                                                # one field over the end of the wall between the restrooms
+        w = Face((e.p[0], 53.78), math.pi / 2, 2.0, 0.0), 0.0, 2.0
+        panel(R, w, 0.0, R.h - 0.02, "drywall_red")
+        words(R, "VISITOR CENTER", w, 2.3, 0.2, "int_text_white", off=0.04)
+        R.B.prop("screen_tv", *w[0].at(1.0, 0.036), w[0].yaw, R.y, R.key)
+        R.take(obb(*w[0].at(1.0, 0.06), 1.0, 0.06, w[0].yaw, 0.0, 2.3))
+    F.sofa_group(R, np.array((36.5, 48.45)), math.pi, "black")
     for k in ("shelf_low", "shelf_low", "kiosk_info", "notice_board"):
         R.on_wall(k)
+    mats(R)
     R.on_wall("plant_pot", n=2, low=True)
     F.bins(R)
 
@@ -908,10 +1090,16 @@ def visitors(R):
 def institute_library(R):
     """Shelves along the walls and in short ranges, clover tables with black and red task chairs, large round lamps."""
     m, y = R.mesh, R.y
-    long_ = sorted([e for e in R.walls(2.0) if not e.windows], key=lambda e: -e.L)[:2]
-    for e in long_:
-        for a, b in e.free(0, 2.1, 0.1):
-            R.line(e, "shelf_books", a, b, 0.92)
+    e = max((e for e in R.walls(5.0) if not e.windows and not e.door), key=lambda e: e.L)
+    books, case, low = "shelf_books", "trophy_case", "shelf_low"
+    line = [books] * 3 + [case] + [books] * 3 + [low] * 2 + [books] * 2      # the red wall shows between the shelves
+    s = (e.L - sum(props.size(n)[0] + 0.02 for n in line)) / 2
+    for i, n in enumerate(line):
+        if n == low and line[i - 1] != low:
+            low_shelves(R, e, s, 2, 211)
+        elif n != low:
+            side_by_side(R, e, s, n)
+        s += props.size(n)[0] + 0.02
     c = np.array(R.net.centroid.coords[0])
     for p, i, j in T.cells(R, 3.9, 3.6, 0.9):
         if (i + 2 * j) % 4 == 3 and R.put_box(p, 1.9, 0.62, 0, 1.2):      # low double shelves
@@ -935,7 +1123,9 @@ def institute_library(R):
     for e in outer:
         for a, b in e.free(0, 0.8, 0.3, low=True):
             for s in np.arange(a + 0.9, b - 0.8, 2.6):
-                R.put("armchair_orange", e.at(s, 0.55), e.yaw)
+                for k in (0.0, 0.5, -0.5):                               # where nobody sits right in front of it
+                    if a + 0.45 < s + k < b - 0.45 and R.free(obb(*e.at(s + k, 1.35), 0.42, 0.42, e.yaw, 0.0, 1.0)) and R.put("armchair_orange", e.at(s + k, 0.55), e.yaw):
+                        break
     for i, (x, z) in enumerate(grid(R.net, 3.7, 1.8)):
         K.prism(R.B, R.key, K.disc(x, z, 0.75, 22), R.s.top - 0.16, R.s.top - 0.1, "metal_white", None, None, collide=False)
         m.disc("light_panel", x, R.s.top - 0.16, z, 0.73, 22, False)
@@ -956,55 +1146,681 @@ def lime_corner(R):
         for a, b in e.free(0, 0.8, 0.25, low=True)[:1]:
             n = int((b - a) / 2.0)
             for k in range(min(n, 3)):
-                q = e.at(a + (b - a) * (k + 0.5) / n, 0.4)
-                R.solid_box("fabric_navy", q, 0.05, 0.45, 1.7, 0.6, e.yaw, TAG["fabric"])
-    done = [q for q in (np.array((19.1, 40.1)), np.array((21.4, 38.2))) if R.net.contains(Point(*q)) and F.round_table(R, q, "table_cafe", "chair_shell_white", 4)]
+                bench(R, e.at(a + (b - a) * (k + 0.5) / n, 0.36), e.yaw, 1.7, seat="fabric_navy")
+    done = [q for q in (np.array((19.1, 40.1)),) if R.net.contains(Point(*q)) and F.round_table(R, q, "table_cafe", "chair_shell_white", 4)]
     for q in (np.array(v) for v in grid(R.net, 0.45, 1.3)):
         if len(done) < 4 and all(np.hypot(*(q - o)) > 2.5 for o in done) and R.free((q[0], q[1], 0.98, 0.98, 1.0, 0.0, 0.0, 0.75, 1.4)):
             if F.round_table(R, q, "table_cafe", "chair_shell_white", 4):
                 done.append(q)
-    if not F.tv_corner(R):
-        R.on_wall("screen_tv", inner)
-        R.on_wall("armchair_yellow", n=2, low=True)
+    e, s = wall_at(R, 17.15, 37.47)
+    if R.stand(e, "screen_tv", s) and R.put("sofa_grey", e.at(s, 2.85), yaw_of(-e.n)):       # television over a low cupboard, sofa, armchairs, rug and table before it
+        m, y, p = R.mesh, R.y, e.at(s, 0.22)
+        F.rug(R, e.at(s, 1.75), e.yaw, "b")
+        R.put("table_low_a", e.at(s, 1.85), e.yaw)
+        for k in (-1.0, 1.0):
+            R.put("armchair_teal", e.at(s + 1.5 * k, 1.9), yaw_of(-e.d * k - e.n * 0.35))
+        R.put("lamp_floor", e.at(s - 1.25, 2.95))
+        if R.put_box(p, 1.8, 0.4, e.yaw, 0.5):
+            m.box("metal_black", *p, y, y + 0.1, 1.6, 0.28, e.yaw, "tb")
+            bevel(m, "int_wood_birch", *p, y + 0.1, y + 0.46, 1.8, 0.39, 0.006, grain="x", yaw=e.yaw)
+            for k in (-1, 0, 1):                                         # doors
+                q = e.at(s + 0.59 * k, 0.422)
+                m.box("plastic_white", *q, y + 0.12, y + 0.44, 0.575, 0.014, e.yaw, "k")
+                m.box("metal_black", *(q + e.n * 0.01), y + 0.4, y + 0.412, 0.12, 0.012, e.yaw, "k")
+            m.box("plastic_black", *e.at(s - 0.5, 0.22), y + 0.46, y + 0.51, 0.34, 0.24, e.yaw, "b")
+            for k, h, mat in ((0.0, 0.03, "int_wall_coral"), (0.012, 0.055, "int_wall_navy")):
+                m.box(mat, *e.at(s + 0.55, 0.22), y + 0.46 + (h - 0.03), y + 0.46 + h, 0.24 - k, 0.17 - k, e.yaw + 8 * k, "b")
+            R.B.col.box(*p, y, y + 0.46, 1.8, 0.4, e.yaw, TAG["wood"])
     R.containers(3, 1)
     R.on_wall("plant_pot", n=2, low=True)
     F.posters(R, 2)
     F.bins(R)
 
 
-def f_after(B, fl, L):
-    lobby("West Village F Lobby", "WEST VILLAGE F", color="grey")(B, fl, L)
-    if fl.level != 1:
+def bench(R, p, yaw, w=1.8, d=0.58, seat="int_fabric_charcoal", back=False):
+    """Bench: cushions on an oak board, below it frames of dark steel. back: with cushions to lean on, for a bench along a wall."""
+    if not R.put_box(p, w, d, yaw, 0.84 if back else 0.46):
+        return False
+    m, y, p, r, f = R.mesh, R.y, np.asarray(p, float), right(yaw), fwd(yaw)
+    for i in range(k := max(2, round(w / 1.3) + 1)):
+        q = p + r * (i / (k - 1) - 0.5) * (w - 0.26)
+        for s in (-1, 1):
+            m.box("metal_black", *(q + f * s * (d / 2 - 0.07)), y, y + 0.28, 0.04, 0.04, yaw, "tb")
+        m.box("metal_black", *q, y + 0.245, y + 0.28, 0.04, d - 0.18, yaw, "tfk")
+    bevel(m, OAK, *p, y + 0.28, y + 0.32, w, d, 0.006, grain="x", yaw=yaw)
+    for i in range(k := max(1, round(w / 0.65))):
+        q = p + r * ((i + 0.5) / k - 0.5) * w
+        bevel(m, seat, *q, y + 0.32, y + 0.455, w / k - 0.004, d - 0.008, 0.024, "b", yaw=yaw)
+        if back:
+            bevel(m, seat, *(q - f * (d / 2 - 0.075)), y + 0.455, y + 0.84, w / k - 0.004, 0.14, 0.024, "b", yaw=yaw)
+    R.B.col.box(p[0], p[1], y, y + 0.46, w, d, yaw, TAG["fabric"])
+    if back:
+        R.B.col.box(*(p - f * (d / 2 - 0.075)), y + 0.46, y + 0.84, w, 0.14, yaw, TAG["fabric"])
+    return True
+
+
+def island(R, c, seat, r=1.25):
+    """Round bench with a plant in its middle, a ring of light above it."""
+    B, y = R.B, R.y
+    if not R.put_box(c, 1.8 * r, 1.8 * r, 0.0, 0.8):
         return
-    # restrooms behind the lifts, reached from the Visitor Center
-    for z0, z1, n in ((52.62, 55.1, "011"), (55.1, 58.0, "012")):
-        s = fl.add(box(25.02, z0, 29.7, z1), "restroom", "All-Gender Restroom", n)
-        fl.door(s, None, np.array((29.7, (z0 + min(z1, 57.2)) / 2)), w=1.0)
-    hall = next((s for s in fl.spaces if s.name == "Cabral Center"), None)
-    if hall is not None:                                                  # its doors open from the lobby
-        x = hall.poly.bounds[2]
-        fl.door(hall, None, np.array((x, 28.6)), w=2.0)
+    K.prism(B, R.key, K.ring(*c, 0.5, r - 0.1), y, y + 0.1, "wood_dark", collide=False)
+    K.prism(B, R.key, K.ring(*c, 0.45, r), y + 0.1, y + 0.45, seat, seat, seat, collide=False)
+    K.prism(B, R.key, K.ring(*c, 0.38, 0.45), y + 0.1, y + 0.72, OAK, OAK, collide=False)
+    B.mesh(R.key).flat("mulch", K.disc(*c, 0.38), y + 0.66)
+    for k, h, a in ((0.7, 0.95, 0.7), (0.62, 0.72, 2.9)):                    # two make a full plant. They are slim enough not to reach the ring, the rims of the pots lie below the mulch
+        B.prop("plant_pot", c[0], c[1], a, y + 0.65 - 0.43 * h, R.key, k, h, k)
+    for a in (0.0, math.pi / 4):
+        B.col.box(c[0], c[1], y, y + 0.45, 1.75 * r, 1.75 * r, a, TAG["fabric"])
+    B.col.box(c[0], c[1], y, y + 0.72, 0.8, 0.8, 0.0, TAG["wood"])
+    K.ring_lamp(R, c, r, R.s.top - 0.26, 3.0, rose=0.17)
 
 
+def panels(step=3.1, k=4.8, but=(), color=None):
+    """Ceiling panels in a grid that leaves out circles (x, z, radius)."""
+    def f(R):
+        for i in range(n := max(1, round(R.W / step))):
+            for j in range(m := max(1, round(R.D / step))):
+                p = R.uv(R.u0 + R.W * (i + 0.5) / n, R.v0 + R.D * (j + 0.5) / m)
+                if R.net.buffer(-0.7).covers(Point(p)) and all(np.hypot(*(p - (x, z))) > r for x, z, r in but):
+                    R.fixture(p, "panel", yaw_of(R.n), k, color)
+    return f
+
+
+def more_lamps(*pts, base=None):
+    """The usual lamps of the room, or those of `base`, and one more at each of these places, where a corner would stay dark."""
+    def f(R):
+        kind, _, k, color = ("panel", 0, 4.6, None) if base else F.LIGHT.get(R.s.type, ("panel", 0, 4.8, None))
+        own, R.s.light = R.s.light, base
+        F.lamps(R)
+        R.s.light = own
+        for p in pts:
+            R.fixture(np.array(p), kind, yaw_of(R.n), k, color)
+    return f
+
+
+def office(R):
+    """Office with its shelves and cabinets in one row, nothing tall before the window."""
+    for e in R.E:
+        for a, b, y0, y1, kind in e.holes:
+            if kind == "window":
+                R.keep.append(obb(*e.at((a + b) / 2, 0.35), (b - a) / 2, 0.35, e.yaw, y0 + 0.42, y1))
+    in_row(R, F.office, "shelf_books", "cabinet_file")
+
+
+def open_office(R):
+    """Open office with its shelves and cabinets in one row."""
+    in_row(R, F.openoffice, "shelf_books", "cabinet_file")
+
+
+def residence_office(R):
+    """Office of the hall: the usual desk, across from the door a sofa for talks, beside it low shelves, a board with notices."""
+    e, s = wall_at(R, 27.33, 52.2)
+    R.stand(e, "sofa_orange", s)
+    low_shelves(R, *wall_at(R, 24.85, 50.47), 2, 176)
+    office(R)
+    R.on_wall("notice_board", near=R.door_point())
+
+
+def mats(R):
+    """Dark mats inside the doors to the street."""
+    for p, n, w, e in R.doors:
+        if e.kind == "outer":
+            t = right(e.yaw) * (w / 2 + 0.1)
+            g = shapely.intersection(R.net, Polygon([p - t, p + t, p + t + n * 1.7, p - t + n * 1.7]))
+            R.mesh.flat("rubber_black", g, R.y + 0.005)
+            R.mesh.flat("int_carpet_charcoal", g.buffer(-0.05, join_style="mitre"), R.y + 0.008)
+
+
+def north_entrance(R):
+    """Passage from the street between two glass fronts."""
+    F.corridor(R)
+    mats(R)
+
+
+WHERE = {1: ("O'BRYANT INSTITUTE", "CABRAL CENTER", "VISITOR CENTER"), 2: ("INSTITUTE LIBRARY", "TUTORING CENTER", "INSTITUTE LOUNGE")}
+ISLAND = (23.75, 30.75)
+
+
+def stair_hall(R):
+    """Hall of the main stair and the lifts: number of the floor and the way on an oak wall, a round bench in the middle, pictures on the way south."""
+    lv = R.fl.level
+    R.clear((23.4, 37.8), 2.2, 8.4)
+    w = side(R, "e", 0.0, 2.4, 3.0)
+    if w:
+        e, a, b = w
+        panel(R, w, 0.0, R.h - 0.02, OAK, 0.04)
+        words(R, str(lv), (e, a + 0.2, a + 1.6), 1.55, 1.3, "int_text_dark", off=0.05)
+        for i, t in enumerate(WHERE[lv]):
+            words(R, t, (e, a + 1.7, b - 0.1), 1.98 - 0.42 * i, 0.21, "int_text_dark", off=0.05)
+        R.stand(e, "kiosk_info", a + 0.55)
+        bench(R, e.at((a + b) / 2 + 0.75, 0.36), e.yaw, 2.4)
+    island(R, ISLAND, ("int_fabric_burgundy", "int_fabric_teal")[lv - 1])
+    w = side(R, "w", 0.7, 2.3, 3.0)
+    if w:
+        e, a, b = w
+        for i in range(3):
+            painting(R, w, 1.15, 1.15, 0.95, 70 + 9 * lv + i, at=(i + 0.5) / 3)
+        R.take(obb(*e.at((a + b) / 2, 0.05), (b - a) / 2, 0.05, e.yaw, 0.9, 2.2))
+        bench(R, e.at((a + b) / 2, 0.34), e.yaw, 2.4)
+    for e in R.walls(1.5):
+        if e.n[0] > 0.9 and e.p[0] < 17:                                 # end of the hall behind the doors of the restrooms
+            R.container(3, e, e.L - 0.56)
+    south = [e for e in R.walls(0.8) if e.n[1] < -0.9 and e.p[0] < 21.6]
+    R.on_wall("water_fountain", south, near=np.array((18.6, 32.6)), jitter=False)
+    stair = [e for e in R.walls(2.0) if e.n[1] > 0.9 and e.p[0] < 21]
+    R.on_wall("notice_board", stair, near=np.array((17.5, 29.2)), jitter=False)
+    for p in ((21.0, 32.15), (24.75, 35.1)):
+        R.put("plant_pot", p, 0.4)
+    R.on_wall("extinguisher", near=np.array((20.9, 28.2)))
+    F.bins(R, np.array((21.4, 37.2)))
+
+
+def walk(R):
+    """Corridor: framed pictures, a field of coloured carpet before every door, one for both where two doors meet in a corner."""
+    pictures(R, [e for e in R.walls(1.6) if e.kind == "wall"], 2.4, 1.15, 90 + 40 * R.fl.level)
+    fields = []
+    for p, n, w, e in R.doors:
+        t = right(e.yaw) * (w / 2 + 0.2)
+        g = Polygon([p - t, p + t, p + t + n * 0.98, p - t + n * 0.98])
+        both = [f for f in fields if f.intersects(g)]
+        if both:
+            c = shapely.get_coordinates([g, *both])
+            u, v = c @ R.d, c @ R.n
+            g = Polygon([R.uv(a, b) for a, b in ((u.min(), v.min()), (u.max(), v.min()), (u.max(), v.max()), (u.min(), v.max()))])
+        fields = [f for f in fields if f not in both] + [g]
+    for i, g in enumerate(fields):
+        R.mesh.flat(("int_carpet_mustard", "int_carpet_teal", "int_carpet_orange", "int_carpet_plum")[i % 4], shapely.intersection(R.net, g), R.y + 0.004)
+    R.on_wall("extinguisher", n=2)
+    F.bins(R)
+
+
+def walk_lamps(R):
+    v, n = (R.v0 + R.v1) / 2, round(R.W / 3.7)
+    for i in range(n):
+        u = R.u0 + R.W * (i + 0.5) / n
+        slot(R, R.uv(u - 1.1, v), R.uv(u + 1.1, v), 0.16, 4.4)
+
+
+def crossing(R):
+    """Bridge between the two bars: a long bench with small tables on the east side, sofas on the other, between them the way."""
+    seat, chair, sofa = (("int_fabric_teal", "chair_cafe_wood", "orange"), ("int_fabric_mustard", "chair_cafe_black", "navy"))[R.fl.level - 1]
+    R.clear((23.6, 45.2), 2.3, 6.4, 0.22)
+    for e in R.walls(4.0, ("outer",)):
+        c = e.L / 2
+        if e.n[0] < 0:
+            bench(R, e.at(c, 0.34), e.yaw, 5.4, 0.62, seat, back=True)
+            for i in range(4):
+                p = e.at(c + (i - 1.5) * 1.32, 1.0)
+                if K.table(R, p, e.yaw, 0.72, 0.62, top="int_wood_birch"):
+                    R.put(chair, e.at(c + (i - 1.5) * 1.32, 1.62), yaw_of(-e.n) + R.rnd.uniform(-0.2, 0.2), pad=-0.04)
+        else:
+            F.sofa_group(R, e.at(c - 1.5, 0.46), e.yaw, sofa)
+            F.sofa_group(R, e.at(c + 1.6, 0.46), e.yaw, sofa)
+    R.on_wall("plant_pot", n=2, low=True)
+    F.bins(R)
+
+
+def institute_kitchen(R):
+    """Kitchen for the events next door: cupboards and sinks along the wall of the hall, across from them shelves, two fridges and three ranges under a hood, work tables down the middle."""
+    w, e = (side(R, k, 0.0, 2.1)[0] for k in "we")
+    side_by_side(R, e, 1.5, "pantry_a", "kitchen_line_a", "workbench_prep_b", "shelf_lab_pans", "shelf_lab_pans")
+    side_by_side(R, w, 0.15, "shelf_lab_pans", "shelf_lab_pans", "fridge", "fridge")
+    side_by_side(R, w, side_by_side(R, w, 3.9, "stove_range", "stove_range", "stove_range") + 0.13, "workbench_prep_a", "shelf_lab")
+    hood = w.at(5.09, 0.64)
+    R.B.prop("hood_steel", *hood, w.yaw, R.s.top, R.key)
+    R.B.light(hood[0], R.s.top - 0.78, hood[1], R.key, 2.6, 4.0, WARM, (1.8, 0.3), yaw=w.yaw)
+    for i in range(3):
+        R.put("workbench_prep_" + "bab"[i], w.at(4.65 + 1.84 * (i - 1), 2.53), w.yaw)
+    R.s.light = panels(2.9, 5.0, [(*hood, 1.5)])
+    north = [x for x in R.walls(2.0) if x.n[1] > 0.9]
+    R.on_wall("notice_board", north)
+    R.on_wall("extinguisher", north)
+    F.bins(R)
+
+
+def event_store(R):
+    """Store of the hall: shelves with boxes, folded tables flat on a trolley and stacked chairs along one side, lockers and boards of an exhibition across from the lower ones."""
+    B, m, y = R.B, R.mesh, R.y
+    w, e = (side(R, k, 0.0, 2.0)[0] for k in "we")
+    parcels(R, w, 0.5, 2.75)
+    c = w.at(4.1, 0.44)
+    if R.put_box(c, 2.0, 0.8, w.yaw, 1.0):                               # trolley
+        m.box("metal_galvanized", *c, y + 0.15, y + 0.19, 1.9, 0.76, w.yaw, "")
+        for k in (-0.31, 0.31):
+            for i in (-0.8, 0.8):
+                q = c + w.d * i + w.n * k
+                m.box("metal_grey", *q, y + 0.07, y + 0.15, 0.03, 0.05, w.yaw, "tb")
+                a, b = q - w.n * 0.02, q + w.n * 0.02
+                m.tube("rubber_black", (a[0], y + 0.065, a[1]), (b[0], y + 0.065, b[1]), 0.065, 12, True)
+            m.box("metal_galvanized", *(c + w.d * 0.93 + w.n * k), y + 0.19, y + 0.98, 0.03, 0.03, w.yaw, "b")
+        m.box("metal_galvanized", *(c + w.d * 0.93), y + 0.95, y + 0.98, 0.03, 0.62, w.yaw, "")
+        for i in range(9):                                               # each table: its folded legs, on them the white top with its black edge
+            q, h = c + w.d * R.rnd.uniform(-0.03, 0.01) + w.n * R.rnd.uniform(-0.01, 0.01), y + 0.19 + 0.06 * i
+            m.box("metal_grey", *q, h, h + 0.034, 1.6, 0.6, w.yaw, "tb")
+            m.box("rubber_black", *q, h + 0.034, h + 0.056, 1.8, 0.74, w.yaw, "")
+            m.box("plastic_white", *q, h + 0.056, h + 0.06, 1.79, 0.73, w.yaw, "b")
+        B.col.box(*c, y, y + 0.73, 1.9, 0.76, w.yaw, TAG["wood"])
+    for i in range(3):
+        for k in range(5 - i % 2):                                       # chairs, one in the other
+            R.put("chair_cafe_black", w.at(5.62 + 0.6 * i, 0.32 + 0.022 * k), w.yaw, 0.085 * k, check=False)
+    for i in range(4):
+        R.container(2, e, 6.4 + 0.41 * i)
+    if R.put_box(e.at(2.5, 0.28), 1.4, 0.52, e.yaw, 1.5):
+        for i in range(4):                                               # boards, leaning on the wall
+            a, b = e.at(2.5 + 0.03 * i, 0.3 + 0.05 * i), e.at(2.5 + 0.03 * i, 0.05 + 0.05 * i)
+            m.beam(("wood_ply", "plastic_white")[i % 2], (a[0], y, a[1]), (b[0], y + 1.42, b[1]), 1.3, 0.028)
+        B.col.box(*e.at(2.5, 0.22), y, y + 1.4, 1.35, 0.4, e.yaw, TAG["wood"])
+    R.stand(e, "carton_stack_a", 8.65)
+    F.cartons(R, 3)
+
+
+def wash_house(R):
+    """Laundry: washers along the wall of the stair, dryers across from them, tables to fold on, chairs by the windows."""
+    a, b = sorted([e for e in R.walls(3.0) if e.kind == "wall"], key=lambda e: -e.L)[:2]
+    R.line(a, "washer", 0.1, a.L - 0.1, 0.71)
+    R.line(b, "dryer_big", 1.5, 3.7, 1.08)                               # clear of the window beside them
+    R.stand(b, "sink_laundry", 0.95)
+    for x, z in ((4.6, 54.2), (7.4, 54.4)):
+        R.put("table_seminar", (x, z), 0.07, pad=0.3)
+    e, s = wall_at(R, 5.75, 57.1)
+    for i in range(5):
+        R.stand(e, "chair_cafe", s + 0.58 * i, 0.06)
+    e, s = wall_at(R, 1.53, 53.6)                                        # between two windows
+    R.container(1, e, s)
+    R.containers(3, 1)
+    e, s = wall_at(R, 9.5, 52.97)                                        # on both sides of the door
+    R.stand(e, "trash_bin", 0.36), R.stand(e, "recycling_bin", e.L - 0.36)
+    R.on_wall("notice_board")
+
+
+def parcels(R, e, a, b, step=1.1):
+    """Steel shelves with parcels."""
+    m, y, r, n = R.mesh, R.y, right(e.yaw), int((b - a) / step)
+    for i in range(n):
+        p = e.at((a + b) / 2 + (i - (n - 1) / 2) * step, 0.27)
+        if not R.put_box(p, step - 0.02, 0.5, e.yaw, 1.9):
+            continue
+        for k in (-1, 1):
+            for o in (-0.22, 0.22):
+                m.box("metal_black", *(p + r * k * (step / 2 - 0.03) + e.n * o), y, y + 1.9, 0.035, 0.035, e.yaw, "b")
+        for j in range(4):
+            h, x = y + 0.14 + 0.46 * j, 0.06 - step / 2
+            m.box("metal_galvanized", p[0], p[1], h - 0.03, h, step - 0.03, 0.48, e.yaw, "")
+            while (w := R.rnd.uniform(0.2, 0.42)) < step / 2 - 0.05 - x:
+                if R.rnd.random() < 0.86:
+                    d, q = R.rnd.uniform(0.26, 0.42), p + r * (x + w / 2)
+                    m.box(R.rnd.choice(("cardboard", "cardboard", "cardboard", "int_wall_cream", "plastic_blue")), q[0], q[1], h, h + R.rnd.uniform(0.1, 0.36), w - 0.04, d, e.yaw + R.rnd.uniform(-0.07, 0.07), "b")
+                x += w
+        R.B.col.box(p[0], p[1], y, y + 1.9, step - 0.03, 0.48, e.yaw, TAG["metal"])
+
+
+def mail_room(R):
+    """Mail Room of the hall: a wall of letter boxes, parcels on shelves across from it, a table to sort on."""
+    m, y = R.mesh, R.y
+    w = side(R, "w", 0.0, 2.1, 2.0)
+    if w:
+        e, a, b = w
+        n, c = int((min(b - a, 5.0) - 0.2) / 0.18), (a + b) / 2
+        L = n * 0.18
+        if R.put_box(e.at(c, 0.19), L + 0.16, 0.38, e.yaw, 2.1):
+            R.solid_box(OAK, e.at(c, 0.19), 0.0, 2.05, L + 0.16, 0.36, e.yaw, TAG["wood"], mark=False)
+            at = lambda s, o: e.at(c - L / 2 + s, 0.37 + o)
+            m.box("metal_brushed", *at(L / 2, 0.004), y + 0.46, y + 1.86, L, 0.008, e.yaw, "k")
+            for i in range(n + 1):
+                m.box("metal_black", *at(i * 0.18, 0.01), y + 0.46, y + 1.86, 0.012, 0.004, e.yaw, "ktb")
+            for j in range(11):
+                m.box("metal_black", *at(L / 2, 0.01), y + 0.454 + 0.14 * j, y + 0.466 + 0.14 * j, L, 0.004, e.yaw, "klr")
+                for i in range(n if j < 10 else 0):
+                    m.box("paper_white", *at((i + 0.5) * 0.18, 0.009), y + 0.55 + 0.14 * j, y + 0.572 + 0.14 * j, 0.06, 0.002, e.yaw, "ktblr")
+    w = side(R, "e", 0.0, 2.0, 1.5)
+    if w:
+        parcels(R, *w)
+    c = np.array((14.0, 52.9))
+    if R.put("table_seminar", c, math.pi / 2):
+        for dx, dz, w, d, h in ((0.1, -0.55, 0.36, 0.3, 0.2), (-0.12, -0.12, 0.3, 0.42, 0.14), (0.08, 0.5, 0.42, 0.34, 0.27)):
+            m.box("cardboard", c[0] + dx, c[1] + dz, y + 0.74, y + 0.74 + h, w, d, dx, "b")
+    F.cartons(R, 4)
+    R.containers(2, 3)
+    R.on_wall("notice_board")
+    R.containers(1, 1)
+
+
+def wheel_stall(R, e, u, v, d=1.485):
+    """Stall for wheelchairs along the wall e, between the side wall at u and the next stall at v: a wide front whose door stands open, a rail on the side wall."""
+    m, y, k, w = R.mesh, R.y, math.copysign(1.0, v - u), abs(v - u)
+    at = lambda x, o: e.at(u + k * x, o)                                     # x from the side wall
+    R.solid_box("metal_grey", at((w - 1.0) / 2, d), 0.3, 1.85, w - 1.0, 0.025, e.yaw, skip="", mark=False)
+    for x in (w - 1.0, w - 0.045):                                           # posts on both sides of the door
+        R.solid_box("metal_grey", at(x, d), 0.0, 1.93, 0.07, 0.03, e.yaw, mark=False)
+        m.box("metal_brushed", *at(x, d), y, y + 0.1, 0.078, 0.04, e.yaw, "b")
+    m.box("metal_brushed", *at(w / 2, d), y + 1.908, y + 1.943, w, 0.04, e.yaw, "")
+    h, t = at(w - 0.09, d), -e.n * 0.985 - e.d * k * 0.17                    # hinge and direction of the door
+    for mat, s, l, b, y0, y1 in (("metal_grey", 0.44, 0.88, 0.022, 0.3, 1.85), ("metal_brushed", 0.82, 0.09, 0.05, 1.03, 1.08)):
+        m.box(mat, *(h + t * s), y + y0, y + y1, l, b, math.atan2(t[1], t[0]), "")
+    R.put("toilet", at(0.46, 0.42), e.yaw, check=False)
+    R.B.prop("grab_bar", *at(0.03, 0.75), yaw_of(e.d * k), y, R.key)
+    R.reserve(at(w / 2, 0.76), w, 1.5, e.yaw)
+
+
+def washroom(back, front):
+    """Restroom: along the wall `back` a wide stall for wheelchairs and a common one, along the wall `front` basins with mirrors, between them a hand dryer over the bin."""
+    def f(R):
+        m, y, door = R.mesh, R.y, R.door_point()
+        e, b = (max((x for x in R.walls(1.4) if x.n @ np.array(dict(n=(0, 1), s=(0, -1), w=(1, 0), e=(-1, 0))[d], float) > 0.9), key=lambda x: x.L) for d in (back, front))
+        far = lambda x, s: float(np.hypot(*(x.at(s) - door)))
+        u, k = (e.L, -1.0) if far(e, e.L) > far(e, 0.0) - 0.2 else (0.0, 1.0)
+        w = e.L - 0.98 if e.L < 2.9 else 1.5
+        wheel_stall(R, e, u, u + k * w)
+        s = u + k * (w + 0.49)
+        R.put("stall", e.at(s, 0.75), e.yaw, check=False, solid=False)
+        R.put("toilet", e.at(s, 0.42), e.yaw, check=False)
+        R.reserve(e.at(s, 0.76), 0.96, 1.5, e.yaw)
+        for q in (u + k * (w - 0.5), s):
+            R.clear(e.at(q, 1.95), 0.78, 0.85, e.yaw)
+        got = []
+        for s in sorted(np.arange(0.77, b.L - 0.76, 0.05), key=lambda s: far(b, s)):
+            if (not got or abs(s - got[-1]) > 2.03) and R.stand(b, "sink_counter", s):
+                R.stand(b, "mirror_wall", s, check=False)
+                got.append(s)
+        if got:
+            t = got[0] + math.copysign(1.02, far(b, got[0] + 1) - far(b, got[0] - 1))
+            m.box("metal_brushed", *b.at(t, 0.08), y + 1.15, y + 1.46, 0.27, 0.16, b.yaw, "k")
+            m.box("metal_black", *b.at(t, 0.1), y + 1.135, y + 1.15, 0.13, 0.07, b.yaw, "t")
+            R.stand(b, "trash_bin", t)
+    return f
+
+
+def front_office(R):
+    """Front room of the institute's offices: one island of four desks as far as possible from the two doors, shelves on the wall behind it, a sofa where one comes in."""
+    v, door = (R.v0 + R.v1) / 2 - 0.28, R.door_point()
+    a, u = max(((R.d, R.u0), (-R.d, R.u1)), key=lambda t: min(np.hypot(*(R.uv(t[1], v) - d[0])) for d in R.doors))
+    c = R.uv(u, v) + a * 3.0
+    for i in range(4):
+        n, k = R.n * (1, -1)[i % 2], R.d * (0.81, -0.81)[i // 2]
+        if R.put("desk_office", c + k + n * 0.41, yaw_of(-n) + math.pi):
+            R.put(("chair_task", "chair_task_red", "chair_task_red", "chair_task")[i], c + k + n * 1.13, yaw_of(-n) + R.rnd.uniform(-0.3, 0.3), pad=-0.04)
+    back, end, start = ([e for e in R.walls(1.0) if e.n @ n > 0.9] for n in (-R.n, a, -a))
+    R.on_wall("sofa_teal", start, near=door, low=True)
+    R.on_wall("printer", start)
+    row(R, ["shelf_books", "shelf_books", "cabinet_file", "cabinet_file", "cabinet_file"], c)
+    R.on_wall("plant_pot", end, n=2, low=True)
+    R.on_wall("notice_board", start)
+    F.posters(R, 2)
+    F.bins(R)
+
+
+def hang(R, walls, step, seed):
+    """Framed pictures wherever nothing else stands or hangs before the walls."""
+    for i, e in enumerate(walls):
+        for a, b in e.free(0.7, 2.3, 0.3):
+            n = int((b - a) / step)
+            for k in range(n):
+                o = obb(*e.at(a + (b - a) * (k + 0.5) / n, 0.05), 0.62, 0.05, e.yaw, 0.9, 2.2)
+                if R.free(o, False, False):
+                    h = (0.85, 1.15)[(i + k) % 2]
+                    painting(R, (e, a, b), 1.15, h, 1.6 - h / 2, seed + 7 * i + k, at=(k + 0.5) / n)
+                    R.take(o)
+
+
+def director(R):
+    """Office of the institute's director: the usual desk, a round table to talk at, a sofa, pictures."""
+    office(R)
+    c = np.array(R.net.centroid.coords[0])
+    for q in sorted((np.array(v) for v in grid(R.net, 0.4, 1.2)), key=lambda q: float(np.hypot(*(q - c)))):
+        if R.free((q[0], q[1], 1.0, 1.0, 1.0, 0.0, 0.0, 0.75, 1.42)) and F.round_table(R, q, "table_round", "chair_task", 4):
+            break
+    R.on_wall("sofa_navy", near=R.door_point(), low=True)
+    hang(R, [e for e in R.walls(3.0) if e.kind == "wall"], 2.2, 140)
+
+
+def board_room(R):
+    """Long table for twelve, a screen on the inner wall."""
+    board_table(R, (35.3, 52.4), (0.0, 1.0), 3, 2, ends=())
+    w = side(R, "w", 0.0, 2.1, 4.0)
+    if w:
+        e = w[0]
+        hung(R, e, "screen_tv", e.p[1] - 52.4)
+        hung(R, e, "whiteboard_wall_notes", e.p[1] - 55.2)
+    R.on_wall("shelf_low", R.walls(1.0, ("outer",)), n=2)
+    R.on_wall("plant_pot", n=2, low=True)
+    F.posters(R, 1)
+    F.bins(R)
+
+
+def quiet_study(R):
+    """Reading places under the south windows, two tables in the middle, low shelves along the wall of the stair, armchairs by the west windows."""
+    for e in R.walls(3.0, ("outer",)):
+        if e.n[1] < -0.9:
+            for a, b in e.free(0, 0.8, 0.4, low=True):
+                n = int((b - a) / 2.4)
+                for i in range(n):
+                    s = a + (b - a) * (i + 0.5) / n
+                    if R.stand(e, "table_study", s, 0.12):
+                        F.chairs_at(R, "chair_task", e.at(s, 0.63), e.yaw, 1.8, 1.0, "f", 2)
+        else:
+            for i, s in enumerate((2.2, 4.5)):
+                R.put(("armchair_teal", "armchair_orange")[i], e.at(s, 0.62), e.yaw + (-0.25, 0.25)[i])
+            R.put("lamp_floor", e.at(3.35, 0.4), e.yaw)
+    for p in ((4.65, 53.35), (8.0, 53.6)):                                 # a way between them to the shelves
+        if R.put("table_study", p, math.pi / 2, pad=0.02):
+            F.chairs_at(R, "chair_task", np.array(p), math.pi / 2, 1.8, 1.0, "fb", 2)
+    w = side(R, "n", 0.0, 2.1, 4.0)
+    if w:
+        e, a, b = w
+        R.line(e, "shelf_low", a + 0.2, b - 0.2, 0.92, limit=5)
+        for i in range(2):
+            painting(R, w, 1.3, 0.9, 1.3, 171 + i, at=0.28 + 0.44 * i)
+        R.take(obb(*e.at((a + b) / 2, 0.05), (b - a) / 2, 0.05, e.yaw, 1.2, 2.3))
+    R.on_wall("notice_board")
+    R.on_wall("plant_pot", n=2, low=True)
+    F.posters(R, 1)
+    F.bins(R)
+
+
+def institute_lounge(R):
+    """Lounge of floor 2: a planted bench in the light from above, a kitchen line, high tables, sofas along the glass front."""
+    B, m, y = R.B, R.mesh, R.y
+    g = Polygon(B.frame.local(np.array(SKYLIGHT)))
+    R.clear((55.3, 18.2), 1.9, 9.0)                                          # from the corridor to stair B and to the library
+    R.clear((57.0, 24.1), 5.4, 2.0)
+    c = np.array(g.centroid.coords[0])
+    q = shapely.get_coordinates(g)
+    a = math.atan2(*(q[2] - q[1])[::-1])
+    if R.put_box(c, 3.3, 2.5, a, 1.0):
+        ring = lambda o, i: shapely.difference(g.buffer(o, join_style="mitre"), g.buffer(i, join_style="mitre"))
+        K.prism(B, R.key, ring(0.2, -0.28), y, y + 0.1, "wood_dark", collide=False)
+        K.prism(B, R.key, ring(0.3, -0.24), y + 0.1, y + 0.45, OAK, OAK, OAK, collide=False)
+        K.prism(B, R.key, ring(-0.24, -0.3), y, y + 0.62, "metal_black", "metal_black", collide=False)
+        m.flat("mulch", g.buffer(-0.3, join_style="mitre"), y + 0.56)
+        for i, k in enumerate((-0.62, 0.0, 0.62)):
+            B.prop("plant_pot", *(c + right(a) * k + fwd(a) * (0.12, -0.14, 0.1)[i]), 0.9 * i, y + 0.16 + 0.05 * (i % 2), R.key)
+        B.col.box(c[0], c[1], y, y + 0.45, 3.1, 2.35, a, TAG["wood"])
+        B.col.box(c[0], c[1], y, y + 0.62, 2.0, 1.25, a, TAG["metal"])
+    w = side(R, "w", 0.0, 2.3, 3.0)
+    if w:
+        e, s0, s1 = w
+        panel(R, w, 0.0, R.h - 0.02, OAK, 0.03)
+        words(R, "INSTITUTE LOUNGE", (e, s0 + 0.3, s1 - 0.3), 2.5, 0.2, "int_text_dark", off=0.04)
+    F.kitchenette(R, stove=False)
+    for i, z in enumerate((14.9, 16.9)):
+        p = np.array((58.6 + 1.7 * i, z))
+        if R.put("table_high", p, 0.4 * i):
+            for k in range(3):
+                n = fwd(0.4 * i + (k + i) * math.pi / 2)
+                R.put("stool_bar", p + n * 0.64, yaw_of(-n), pad=-0.03)
+    east = max(R.walls(4.0, ("outer",)), key=lambda e: e.L)
+    for i, s in enumerate(np.linspace(1.7, east.L - 1.7, 3)):
+        F.sofa_group(R, east.at(s, 0.5), east.yaw, ("orange", "teal", "navy")[i])
+    for p in ((63.4, 24.7), (63.5, 13.6)):
+        R.put("plant_pot", p, 0.6)
+    R.on_wall("extinguisher")
+    F.bins(R)
+
+
+# Floors 1 and 2. The floor plans of the building show only its stairs and lifts and the flats above, so the rooms down here are ours. They are drawn in
+# the building's plan axes (x east, z south); the curved north bar has axes of its own, u along its corridor from (36, 29) and v across it to the south.
+NO, NU, NV = np.array((36.0, 29.0)), np.array((0.92848, -0.37139)), np.array((0.37139, 0.92848))
+LIFTS, EAST, SB = -7.7, 53.47, 50.4                       # u of the wall beside the lifts, x of the west wall of the institute's lobby, z of the corridor wall in the south bar
+SKYLIGHT = ((-221.274, 153.371), (-220.433, 154.958), (-222.667, 156.205), (-223.523, 154.627))      # in the floor of storey 3, campus metres
 POLISHED = dict(floor="terrazzo_light", base="wood_dark")
+LOW = 2.75                                                 # ceiling of the corridors, and of the halls that they open into without a step
+
+
+def nb(u, v):
+    return tuple(NO + NU * u + NV * v)
+
+
+def strip(u0, u1, v0, v1):
+    return Polygon([nb(u0, v0), nb(u1, v0), nb(u1, v1), nb(u0, v1)])
+
+
+def shut(g, type, name="", num="", bar=False, ways=(), **kw):
+    """Closed room for `zones`, whose areas are otherwise open to the corridors. bar: it stands square to the north bar. ways: places of its doors, with
+    the width as a third number where that is not 1 m; without them the generator chooses the place."""
+    opts = dict(dict(axis=(NU, NV)) if bar else {}, known=True, ways=ways, **kw.pop("opts", {}))
+    return g, type, name, dict(kw, num=num, group=None, opts=opts)
+
+
+def f_after(B, fl, L):
+    """Doors, and on floor 2 the light well. The main stair opens to the side, because a lift stands close before its front."""
+    for s in fl.spaces:
+        for x, z, *w in s.opts.get("ways", ()):
+            fl.door(s, None, np.array((x, z)), w=w[0] if w else 1.0)
+    for s in fl.spaces:
+        s.dim = min(s.dim, 0.999)                                            # no room is left in the dark by chance
+        if s.type == "office" and s.furnish is True:
+            s.furnish = office
+        elif s.name == "Institute Offices":
+            s.furnish = (front_office, open_office)[fl.level - 1]
+    corners(fl)
+    fl.fittings.append(black_frames)
+    # The doors of the stairs hang as the plan has them on the storeys above: an open leaf leaves the way up free.
+    fl.door("Stair A", "Stair Hall", np.array((19.86, 28.28)), hinge=np.array((20.24, 27.84)))
+    hall = min(fl.find("Corridor"), key=lambda s: shapely.distance(s.poly, shapely.points(9.9, 49.2)))
+    fl.door("Stair C", hall, np.array((9.333, 49.191)), hinge=np.array((9.367, 48.692)))
+    if fl.level == 1:
+        fl.door("Stair B", "O'Bryant Institute Lobby", np.array((54.929, 13.466)), hinge=np.array((55.341, 13.183)))
+    if fl.level == 2:
+        fl.door("Stair B", "Institute Lounge", np.array((54.69, 13.63)))
+        fl.wall(fl.find("209")[0], fl.find("Stair Hall")[0])                 # glass only towards the corridor: this side carries the signs
+        light_well(B, fl)
+
+
+def corners(fl):
+    """Every wall of a storey ends at the far side of the wall that it meets or runs into. Square ends would stick out of all the corners that are not square."""
+    plain = fl.derive
+
+    def derive():
+        plain()
+        ends = [(w, e) for w in fl.walls if w.style != "open" for e in (0, 1)]
+        pts, meet = shapely.points(np.array([w.q if e else w.p for w, e in ends])), {}
+        for i, j in zip(*shapely.STRtree(pts).query(pts, predicate="dwithin", distance=0.006)):
+            if i != j:
+                meet.setdefault(i, []).append(ends[j])
+        for i, M in meet.items():
+            (w, e), away = ends[i], [-o.d if k else o.d for o, k in M]
+            d, o = w.d if e else -w.d, M[0][0]
+            c, far = float(d @ away[0]), o.n if o.n @ d > 0 else -o.n          # c: 1 = straight on
+            if len(M) == 1 and o.t == w.t and c > -0.8:                      # up to where the outer sides of the two meet
+                w.ext[e] = w.t / 2 * math.sqrt((1 - c) / (1 + c)) + 0.0004
+            if abs(d @ o.n) > 0.15 and (len(M) == 1 or len(M) == 2 and away[0] @ away[1] < -0.999):
+                w.cut[e] = [((w.q if e else w.p) + far * (o.t / 2 + 0.0002), far)]
+    fl.derive = derive
+
+
+def black_frames(fl):
+    """Glass walls in black from the floor up: posts beside the glass over their doors, and the gap between baseboard and frame closed in the colour of the baseboard."""
+    mesh, black = fl.b.mesh(fl.level), fl.b.palette["glass_frame"]
+    for w in fl.walls:
+        for o in w.ops if w.style == "glass" else ():
+            if o.kind == "door" and o.vis > o.y1 + 0.1:
+                for c in (w.at(o.s0 - 0.0295), w.at(o.s1 + 0.0295)):         # half a millimetre into the opening, else a bright line of wall shows beside them
+                    mesh.box(black, c[0], c[1], fl.y + o.y1 + 0.06, fl.y + o.vis, 0.06, w.t + 0.03, math.atan2(w.d[1], w.d[0]), "b")
+    for s in fl.spaces:
+        for info in fl.edges.get(id(s), ()) if s.base and not s.void else ():
+            for i, e in enumerate(info):
+                if e["wall"] is not None and e["wall"].style == "glass" and e["kind"] == "wall":
+                    fl._band(mesh, info, i, s.base, 0.1, 0.121, 0.014, [(a, b, fl.y + c, fl.y + d) for a, b, c, d, _ in e["holes"]])
+
+
+def light_well(B, fl):
+    """Opening in the ceiling below the glass in the floor of storey 3: white sides, bright top."""
+    g = Polygon(B.frame.local(np.array(SKYLIGHT)))
+    x, z = g.centroid.coords[0]
+    s = fl.at(x, z)
+    s.ceil_poly = shapely.difference(fl.outline, g)
+    c = shapely.get_coordinates(g)
+
+    def build(f):
+        K.prism(B, f.level, shapely.difference(g.buffer(0.09, join_style="mitre"), g), s.top - 0.2, 7.0, WHITE, None, WHITE, collide=False)
+        B.mesh(f.level).flat("int_skylight", g, 7.0, False)
+        B.light(x, 6.94, z, f.level, 9.0, 10.0, (0.9, 0.95, 1.0), (2.4, 1.7), yaw=math.atan2(*(c[2] - c[1])[::-1]))
+    fl.fittings.append(build)
+
+
+# areas that both floors have in common
+# The wall of stair A runs on to the corner before the lifts, then the wall follows their fronts. Beside lift B it is thinner than theirs: 3 cm to the east, its far side is in line with it.
+LANDING = [(20.613, 27.711), (21.218, 27.502), (21.141, 27.311), (21.8, 26.0), (22.6, 25.8), (23.275, 26.454), (24.083, 26.129), (24.7, 25.0)]
+SHAFTS = Polygon([*LANDING, nb(LIFTS, -8.0), nb(LIFTS, -14), (18.6, 23.0), (19.2, 26.5)])
+MAIN = Polygon([(15.85, 29.0), (20.0, 27.0), *LANDING, nb(LIFTS, -7.094), nb(LIFTS + 0.03, -7.094), nb(LIFTS + 0.03, 1.1), (25.4, 34.425), (25.4, 41.942), (21.328, 42.279), (21.33, 32.609), (15.85, 32.609)])
+WAY = Polygon([nb(LIFTS + 0.03, -1.1), (EAST, 20.827), (EAST, 23.197), nb(LIFTS + 0.03, 1.1)])
+CROSSING = Polygon([(21.328, 42.279), (28.782, 41.663), (29.2, 45), (28.224, 48.493), (17.38, 48.312), (16.5, 46)])
+SOUTH = [(9.1, 47), (17.38, 48.312), (28.224, 48.493), (28.4, 47), (31.3, 47), (31.3, SB), (12.1, SB), (12.1, 52.9), (9.225, 52.9), (9.225, 51.117), (9.1, 51.108)]
+CORNER = Polygon([nb(14, 0), (EAST, 21), (EAST, 13.5), (52.0, 10.0), (50.5, 8.0), nb(14, -16)])                 # beside stair B
+TIP = Polygon([(54.5, 12.5), (55.94, 12.626), (63.455, 12.492), (65.5, 11.5), (63, -1), (50, 5)])               # behind stair B
+FRONT = [(EAST, 13.5), (54.5, 12.5), (55.94, 12.626), (63.455, 12.492), (66, 12.6)]                             # north side of the hall before stair B
+WEST = Polygon([(6, 32), (15.75, 32), (15.75, 37.4), (21.33, 37.4), (21.33, 43), (6, 43)])
+SOUTHWEST = Polygon([(-1, 47), (5, 47.5), (6.4, 49.5), (12.1, 51), (12.1, 59), (-1, 59)])                       # round stair C
+SPINE = Polygon([(25.4, 30), nb(-7.5, 0), nb(-7.5, 14), (28.782, 41.663), (25.4, 41.942)])
+
+
+def halls():
+    """Closed shafts beside the lifts, restrooms by the main stair, and the ways from stair to stair. They come last and cut the rooms to size."""
+    return [(SHAFTS, "solid", "Shaft", dict(group=None, solid=True)), (box(14.2, 29.0, 15.85, 32.609), "solid", "Shaft", dict(group=None, solid=True)),
+            shut(box(15.75, 32.609, 18.55, 37.4), "restroom", "Women's Restroom", ways=[(17.2, 32.609)], furnish=washroom("s", "w"), accent=("int_tile_teal", -math.pi / 2)), shut(box(18.55, 32.609, 21.33, 37.4), "restroom", "Men's Restroom", ways=[(19.95, 32.609)], furnish=washroom("s", "w"), accent=("int_tile_teal", -math.pi / 2)),
+            (MAIN, "lobby", "Stair Hall", dict(POLISHED, ceil=WHITE, ceil_h=LOW, furnish=stair_hall, light=more_lamps((17.3, 31.2), (24.9, 27.5), base=panels(3.0, 4.6, [(*ISLAND, 1.9)])))),
+            (WAY, "corridor", "Corridor", dict(furnish=walk, light=walk_lamps, opts=dict(axis=(NU, NV)))), (CROSSING, "lounge", "Crossing", dict(ceil_h=LOW, furnish=crossing))]
+
+
 WVF = dict(
-    lines={1: [[(4, 49.2), (38.4, 49.2), 1.9, dict(depth=(17, 0))], [(24, 49.2), (24, 36), (36, 29), (55, 21.4), 2.2]],
-           2: [[(4, 49.2), (38.4, 49.2), 1.9, dict(depth=(17, 0))], [(24, 49.2), (24, 36), (36, 29), (63.9, 17.9), 2.2]],
-           (3, 7): [[(4, 49.2), (38.4, 49.2), 1.9, dict(depth=(17, 0))], [(24, 49.2), (24, 36), (36, 29), (63.8, 18), 1.9]], None: [[(4, 49.2), (38.4, 49.2), 1.9]]},
-    zones={1: [(Polygon([(54, 17.2), (66, 12.6), (66, 38), (54, 38)]), "lobby", "O'Bryant Institute Lobby", dict(POLISHED, furnish=obryant, ceil=WHITE, ceil_h=2.95)),
-               (box(29.7, 50.1, 39, 58.2), "lobby", "Visitor Center", dict(floor="int_floor_grey", ceil=WHITE, ceil_h=2.9, furnish=visitors))]},
-    lobby_name="West Village F Lobby",
-    fill={(1, 2): institute, None: pr.apartments},
-    must={1: [S("auditorium", 215, 14.2, 16.5, name="Cabral Center", num="106", at=(47.2, 26.6), furnish=cabral, floor="concrete_polished", wall=WHITE, ceil=WHITE, ceil_h=2.95, base="wood_dark", light=slots(2.6, "x", 2.4, 1.2, 4.6), loot=0.8),
-              known(S("kitchen", 60, 5.0, 6.4), name="Institute Kitchen", num="108", at=(38.6, 29.6)),
-              S("lounge", 95, 8, 12, name="Common Room", at=(22, 36), furnish=lime_corner, floor="carpet_grey", accent=("int_wall_lime", "outer"), style="glass"),
-              S("gallery", 60, 6, 8, name="Heritage Room", num="110", at=(28, 31), wall=WHITE, ceil=WHITE, floor="wood_floor_oak", furnish=heritage),
-              S("conference", 40, 5, 7, name="Meeting Room", num="114", at=(50, 21), style="glass"),
-              S("mailroom", 24, 3.0, 4.0, name="Mail Room", at=(7.6, 51)), known(pr.OFF, name="Residence Office", at=(11.6, 51), area=34, hi=5.0)],
-          2: [S("study", 190, 14, 17, name="Institute Library", num="204", at=(44, 27), furnish=institute_library, light=False, floor="carpet_grey", accent=("drywall_red", "long"), style="glass"),
-              S("lounge", 60, 7, 9, name="Institute Lounge", at=(60.5, 21), style="glass", opts={"kitchen": True}),
-              S("apartment", 80, 9.6, 12.5, at=(14, 51)), S("laundry", 20, 3.2, 4.4, name="Laundry", at=(33, 51))],
-          (3, 7): [S("laundry", 20, 3.0, 4.2, name="Laundry", at=(27, 41)), S("storage", 9, 1.8, 2.4, name="Trash Room", at=(31, 51))]},
+    lines={(1, 2): [[nb(18.6, 0), nb(LIFTS, 0), 2.2], [(31.3, 49.3), (9.3, 49.3), 1.9, dict(depth=(0, 0))]]},
+    zones={
+        1: [shut(CORNER, "classroom", "", 101, True), shut(strip(-1.5, 2.9, 0, -14), "seminar", "", 105, True, style="glass", accent=("int_wall_mustard", "long"),
+                 furnish=meeting("w", [(4.95, 2.13, "along", 3, 1, (-1,))], [("screen_tv", 4.6), ("whiteboard_wall_notes", 7.3)], (33.13, 19.41, 1))), shut(strip(LIFTS, -1.5, 0, -14), "classroom", "", 107, True),
+            shut(Polygon([nb(0, 0), (EAST, 22), (EAST, 40), nb(0, 16)]), "auditorium", "Cabral Center", 106, True, [(EAST, 28.6, 2.0)], furnish=cabral, floor="concrete_polished", wall=WHITE, ceil=WHITE,
+                 ceil_h=2.95, base="wood_dark", light=cabral_lamps, loot=0.8),
+            shut(strip(-5.1, 0, 0, 16), "kitchen", "Institute Kitchen", 108, True, furnish=institute_kitchen), shut(strip(-7.5, -5.1, 0, 16), "storage", "Event Storage", "", True, furnish=event_store),
+            shut(TIP, "gallery", "Heritage Room", 110, ways=[(59.7, 12.56, 2.0)], wall=WHITE, ceil=WHITE, floor="wood_floor_oak", furnish=heritage, style="glass"),
+            shut(SPINE, "conference", "Meeting Room", 114, style="glass", accent=("int_wall_petrol", "long"),
+                 furnish=meeting("e", [(4.4, 2.45, "out", 2, 2, ())], [("screen_tv", 4.4), ("whiteboard_wall_notes", 7.3)], (30.35, 41.42, 1), "chair_task_orange")),
+            shut(WEST, "lounge", "Common Room", ways=[(21.33, 40.6)], furnish=lime_corner, light=more_lamps((19.2, 38.7), (13.2, 33.6)), floor="carpet_grey", accent=("int_wall_lime", "outer"), style="glass"),
+            shut(SOUTHWEST, "laundry", "Laundry", ways=[(10.6, 52.9)], furnish=wash_house), shut(box(12.1, SB, 16, 59), "mailroom", "Mail Room", ways=[(16, 55.2)], furnish=mail_room), shut(box(23.4, SB, 27.4, 59), "office", "Residence Office", furnish=residence_office),
+            shut(box(27.4, SB, 31.3, 53.8), "restroom", "All-Gender Restroom", "011", ways=[(31.3, 52.1)], furnish=washroom("n", "s"), light=dict(k=7.0), accent=("int_tile_teal", math.pi)), shut(box(27.4, 53.8, 31.3, 59), "restroom", "All-Gender Restroom", "012", ways=[(31.3, 55.7)], furnish=washroom("w", "n"), accent=("int_tile_teal", 0.0)),
+            *halls(), (Polygon(SOUTH), "corridor", "Corridor", dict(furnish=walk, light=more_lamps((10.6, 51.7)))), (strip(2.9, 6.1, -1.1, -16), "vestibule", "North Entrance", dict(POLISHED, furnish=north_entrance, opts=dict(axis=(NV, -NU)))),
+            (Polygon([*FRONT, (66, 38), (EAST, 38)]), "lobby", "O'Bryant Institute Lobby", dict(POLISHED, furnish=obryant, ceil=WHITE, ceil_h=2.95)),
+            (box(16, SB, 23.4, 59), "lobby", "West Village F Lobby", dict(POLISHED, furnish=reception("WEST VILLAGE F", color="grey", more=mats, seat=0.85), opts=dict(entry=True))),
+            (box(31.3, 47, 39, 59), "lobby", "Visitor Center", dict(floor="int_floor_grey", ceil=WHITE, ceil_h=2.9, furnish=visitors))],
+        2: [shut(TIP, "openoffice", "Student Organizations", 201, ways=[(59.7, 12.56)], style="glass", furnish=open_office),
+            shut(CORNER, "conference", "Conference Room", 203, True, accent=("int_wall_navy", "long"), furnish=meeting("e", [(2.3, 3.4, "along", 3, 2, (-1, 1))], [("screen_tv", 2.3)], (47.3, 19.36, 3))),
+            shut(strip(-1.5, 2.9, 0, -14), "seminar", "", 207, True, accent=("int_wall_teal", "long"),
+                 furnish=meeting("w", [(5.05, 2.13, "along", 3, 1, (-1,))], [("whiteboard_wall_notes", 3.4), ("screen_tv", 6.3)], (33.13, 19.41, 1), "chair_cafe_wood")),
+            shut(strip(LIFTS, -1.5, 0, -14), "study", "Tutoring Center", 209, True, style="glass", accent=("int_wall_orange", "long"),
+                 furnish=study_room([("whiteboard_wall_notes", 31.82, 22.79), ("whiteboard_wall_notes", 33.16, 26.14), ("screen_tv", 27.95, 29.35)], (27.42, 28.02, 3))),
+            shut(Polygon([nb(8.2, 0), (EAST, 22), (EAST, 25.361), (66, 25.361), (66, 38), nb(8.2, 16)]), "study", "Institute Library", 204, True, [(57.0, 25.361)], furnish=institute_library, light=False,
+                 floor="carpet_grey", accent=("drywall_red", "long"), style="glass"),
+            shut(strip(0, 8.2, 0, 16), "classroom", "", 206, True), shut(strip(-7.5, 0, 0, 16), "classroom", "", 208, True),
+            shut(SPINE, "seminar", "", 210, style="glass", accent=("int_wall_sky", "long"),
+                 furnish=meeting("e", [(2.1, 2.1, "", 0, 0, ()), (4.4, 3.6, "", 0, 0, ()), (6.8, 2.1, "", 0, 0, ())], [("screen_tv", 4.4), ("whiteboard_wall_notes", 7.3)], (30.35, 41.42, 1), "chair_cafe_wood")),
+            shut(WEST, "study", "Study Lounge", 211, ways=[(21.33, 40.6)], light=more_lamps((19.2, 38.7), (13.2, 33.6)), style="glass",
+                 furnish=study_room([("screen_tv", 17.15, 37.47), ("whiteboard_wall_notes", 19.94, 37.47)], (15.68, 33.1, 4), (12.6, 32.67, "teal"))),
+            shut(SOUTHWEST, "study", "Quiet Study", 218, ways=[(10.6, 52.9)], furnish=quiet_study), shut(box(12.1, SB, 19.8, 59), "classroom", "", 216), shut(box(19.8, SB, 23.7, 59), "seminar", "Group Study", 215, style="glass", accent=("int_wall_plum", "long"),
+                 furnish=meeting("w", [(2.05, 1.0, "out", 1, 1, (1,)), (4.6, 1.0, "out", 1, 1, (1,))], [("screen_tv", 2.05), ("whiteboard_wall_notes", 4.6)], (23.63, 53.82, 1), "chair_cafe_wood")),
+            shut(box(23.7, SB, 27.5, 59), "seminar", "Group Study", 214, style="glass", accent=("int_wall_green", "long"),
+                 furnish=meeting("e", [(2.45, 1.0, "out", 1, 1, (1,)), (4.95, 1.0, "out", 1, 1, (1,))], [("screen_tv", 2.45), ("whiteboard_wall_notes", 4.95)], (23.77, 54.62, 1))), shut(box(27.5, SB, 32.2, 59), "office", "Director's Office", 213, furnish=director), shut(box(32.2, 47, 39, 59), "conference", "Conference Room", 212, style="glass", accent=("drywall_red", "long"), furnish=board_room),
+            *halls(), (Polygon([(32.2 if x == 31.3 else x, z) for x, z in SOUTH]), "corridor", "Corridor", dict(furnish=walk, light=more_lamps((10.6, 51.7)))),
+            (Polygon([*FRONT, (66, 25.361), (EAST, 25.361)]), "lounge", "Institute Lounge", dict(ceil=WHITE, furnish=institute_lounge, light=panels(3.0, 4.6, [(59.48, 20.54, 2.0)])))]},
+    must={1: [S("suite", w=7.9, name="Institute Offices", num="103", at=nb(10.05, -5), style="glass")], 2: [S("suite", w=11.1, name="Institute Offices", num="205", at=nb(8.45, -5), style="glass")]},
     after=f_after)
 
 

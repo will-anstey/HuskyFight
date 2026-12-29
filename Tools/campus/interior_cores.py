@@ -5,6 +5,7 @@ Entry: (kind, clear rectangle x0, z0, x1, z1 in the building's plan axes, side o
 or ("keep", (x, z)) for the generated core nearest to that point, or ("turned", kind, centre, (width, depth), heading in degrees when you walk in,
 storeys) for one in a wing at an angle.
 """
+import importlib
 import math
 
 import numpy as np
@@ -29,10 +30,6 @@ CORES = {
         ("stair", (19.2, 1.9, 22.2, 8.3), "s", None), ("stair", (65.85, 14.9, 68.85, 20.7), "n", None),
         ("elevator", (23.3, 3.9, 25.5, 6.0), "e", None), ("elevator", (23.3, 6.2, 25.5, 8.3), "e", None),
         ("elevator", (28.9, 5.4, 31.1, 7.5), "w", None), ("elevator", (28.9, 7.7, 31.1, 9.8), "w", None)],
-    # The corridor runs along the north side of the south wing. The generated shafts opened to the other side, into bedrooms.
-    "west_village_f": [
-        ("stair", (21.9, 50.25, 24.9, 56.45), "n", None), ("elevator", (25.1, 50.25, 27.2, 52.45), "n", None), ("elevator", (27.4, 50.25, 29.5, 52.45), "n", None),
-        ("stair", (3.4, 50.25, 6.4, 56.25), "n", None)],
     # One stair each opened into an office although the corridor ran past its side.
     "ryder_hall": [
         ("keep", (36.75, 24.91)), ("stair", (67.2, 28.5, 74.1, 31.5), "w", None), ("keep", (5.73, 6.57)), ("keep", (39.5, 26.81)), ("keep", (41.8, 26.81))],
@@ -87,6 +84,9 @@ def frame_of(plan):
 
 def apply(plan):
     import garages
+    if plan.spec.get("drawn"):
+        plan.cores[:] = importlib.import_module(plan.spec["drawn"]).cores(plan, __import__("plan").Core)
+        return
     spec = CORES.get(plan.id) or garages.SPEC.get(plan.id, {}).get("cores")
     if not spec:
         return

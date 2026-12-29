@@ -11,7 +11,7 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
 
-from interior_geom import TAG, clean, fwd, multi, polygons, tag_of, yaw_of, shrink
+from interior_geom import TAG, clean, fwd, multi, polygons, right, tag_of, yaw_of, shrink
 
 DOOR_W, DOOR_H = 1.0, 2.12           # clear opening for the 0.95 x 2.10 m leaves
 DOUBLE_W, DOUBLE_H = 2.0, 2.32       # for a pair of door_glass_double
@@ -74,7 +74,7 @@ class Space:
         self.section = None          # section name, None = that of the storey
         self.wall_t = None           # partition thickness around this space
         self.style = None            # "glass" for glazed partitions towards circulation
-        self.accent = None           # (material, "all" | "long" | "outer" | yaw the wall is seen at) for a coloured wall
+        self.accent = None           # (material, "all" | "long" | "outer" | yaw the wall is seen at | function of the edge) for a coloured wall
         self.light = None            # dict overriding the default lighting, or False
         self.dim = 1.0
         self.loot = None             # loot factor
@@ -99,6 +99,19 @@ class Op:
     def __init__(self, s0, s1, y0, y1, kind, leaf=None, yaw=0.0, info=None):
         self.s0, self.s1, self.y0, self.y1, self.kind, self.leaf, self.yaw, self.info = s0, s1, y0, y1, kind, leaf, yaw, info
         self.vis = y1
+        self.turn = False                                     # hinged on the other side, see Floor.door
+
+
+def behind(ring, p, n):
+    """The part of a convex ring that lies on the near side of a line (a point of it and its normal)."""
+    s, out = [float((c - p) @ n) for c in ring], []
+    for i, c in enumerate(ring):
+        j = (i + 1) % len(ring)
+        if s[i] <= 0:
+            out.append(c)
+        if s[i] * s[j] < 0:
+            out.append(c + (ring[j] - c) * s[i] / (s[i] - s[j]))
+    return out if len(out) > 2 else ring
 
 
 class Wall:
@@ -111,9 +124,18 @@ class Wall:
         self.d = v / self.L
         self.n = np.array([-self.d[1], self.d[0]])     # towards space a
         self.ext = [0.0, 0.0]
+        self.cut = [(), ()]      # planes (point, normal) that its ends do not cross
         self.ops = []
         self.top = None          # height above the floor for free-standing walls
         self.mat = None
+
+    def put(self, p, q, t):
+        """Moves the wall; its rooms stay the same."""
+        self.p, self.q, self.t = np.asarray(p, float), np.asarray(q, float), t
+        v = self.q - self.p
+        self.L = float(np.hypot(*v))
+        self.d = v / self.L
+        self.n = np.array([-self.d[1], self.d[0]])
 
     def at(self, s):
         return self.p + self.d * s
@@ -123,7 +145,10 @@ class Wall:
 
     def rect(self):
         a, b, h = self.p - self.d * self.ext[0], self.q + self.d * self.ext[1], self.n * self.t / 2
-        return Polygon([a - h, b - h, b + h, a + h])
+        c = [a - h, b - h, b + h, a + h]
+        for pt, n in (*self.cut[0], *self.cut[1]):
+            c = behind(c, pt, n)
+        return Polygon(c)
 
 
 def _straight(line, tol=0.004):
@@ -169,6 +194,44 @@ def crisp(p, tol=3.1e-3):
     return q if q.is_valid else p
 
 
+def inside(p, tol=0.004):
+    """Upright boxes (x, z, width, depth, turn) that fill a solid piece of a measured plan and do not stand out of it: a single one if it is a rectangle, else
+    some along each of its sides, thinner and thinner towards the sharp corners. A rectangle around it would be an invisible wall in the room."""
+    r = shapely.minimum_rotated_rectangle(p)
+    if shrink(shapely.difference(r, p), 0.01).is_empty:
+        c = shapely.get_coordinates(r)
+        d = c[1] - c[0]
+        return [(*c[:4].mean(0), float(np.hypot(*d)), float(np.hypot(*(c[2] - c[1]))), math.atan2(d[1], d[0]))]
+    c, room, out = shapely.get_coordinates(shapely.normalize(p).exterior), shapely.buffer(p, tol, join_style="mitre"), []
+    if not shapely.is_ccw(shapely.linearrings(c)):
+        c = c[::-1]
+    for a, b in zip(c, c[1:]):
+        L = float(np.hypot(*(b - a)))
+        if L < 0.01:
+            continue
+        d, rest = (b - a) / L, [(0.0, L)]
+        n = np.array([-d[1], d[0]])                           # into the piece
+        for t in (0.6, 0.3, 0.15, 0.08, 0.04, 0.02):
+            s = sorted((float(q.min()), float(q.max())) for g in polygons(shapely.difference(Polygon([a, b, b + n * t, a + n * t]), room)) for q in [(shapely.get_coordinates(g) - a) @ d])
+            free, x = [], 0.0
+            for u, v in s + [(L, L)]:
+                if u - x > 0.02:
+                    free.append((x, u))
+                x = max(x, v)
+            todo, rest = rest, []
+            for x0, x1 in todo:
+                for u, v in free:
+                    u, v = max(u, x0), min(v, x1)
+                    if v - u > 0.02:
+                        out.append((*(a + d * (u + v) / 2 + n * t / 2), v - u, t, math.atan2(d[1], d[0])))
+                        if u - x0 > 0.01:
+                            rest.append((x0, u))
+                        x0 = v
+                if x1 - x0 > 0.01:
+                    rest.append((x0, x1))
+    return out
+
+
 def _single(segs, tol=0.012):
     """Slanted edges of neighbours can differ by a millimetre after snapping and then show up twice; keeps each stretch once."""
     out = []
@@ -206,14 +269,21 @@ class Floor:
         self.outer = []
         self.extra = []          # free-standing walls (p, q, t, height, material)
         self.columns = []        # (polygon, material)
+        self.filled = []         # the same for gaps between walls, see _slits
         self.rel = {}            # (id, id) -> "glass" | "open" | "wall"
         self.requests = []       # explicit doors
+        self.hinges = {}         # and on which side they hang, by the point they are asked for at
         self.fittings = []       # callables(floor) run after the storey's shell is done
         self.sets = []           # furniture for parts of open spaces: (polygon, function(room), axis, keyword arguments)
-        self.inlays = []         # (polygon, material) other floor finish within a space
+        self.inlays = []         # (polygon or function that gives it once the walls are known, material) other floor finish within a space
         self.windows = []        # (a, b, y0, y1, kind) in local plan coordinates on the inside face
         self.no_auto = False
         self.drawn = False       # a plan drawn by hand
+        self.exact = None        # a measured plan: function(space, space) that knows how thick their wall is. Rooms and doors stay exactly where they are
+        self.bends = None        # with that: function(walls) that divides walls where the plan has a slight bend
+        self.on_lines = None     # and: function(walls, which ends meet) that puts the faces of the walls on the lines of the plan
+        self.mitre = False       # baseboards meet in corners of any angle and at the ends of walls between open spaces
+        self._faces = None
         self.problems = []
         self._cores = {}
 
@@ -271,6 +341,20 @@ class Floor:
         out = [Space(p, type, **kw) for p in clean(rest) if p.area > min_area]
         self.spaces += out
         return out
+
+    def close_gaps(self, crack=0.08):
+        """Measured plans: cracks between the spaces, left by the rounding to millimetres, go to a neighbour. What else no space covers is solid."""
+        rest = shapely.difference(self.outline, shapely.union_all([s.poly for s in self.spaces]) if self.spaces else Polygon(), grid_size=1e-3)
+        for p in sorted(clean(rest, min_area=1e-6), key=lambda p: -p.area):
+            if p.area > 0.05 and not shrink(p, crack / 2, join_style="mitre").is_empty:
+                self.spaces.append(Space(p, "solid", solid=True))
+                continue
+            near = [(shapely.intersection(s.poly.boundary, p.boundary, grid_size=1e-3).length, i) for i, s in enumerate(self.spaces) if s.type not in ("stair", "elevator") and s.poly.intersects(p)]
+            for _, i in sorted(near, reverse=True):
+                u = clean(shapely.union_all([self.spaces[i].poly, p], grid_size=1e-3))
+                if len(u) == 1:
+                    self.spaces[i].poly = u[0]
+                    break
 
     def merge_slivers(self, min_w=0.9, min_area=1.5):
         """Hands pieces that are too narrow to use to the neighbour with the longest common edge."""
@@ -411,9 +495,12 @@ class Floor:
                     self.widened += 1
             memo.pop(k, None)
 
-    def door(self, a, b, near=None, w=DOOR_W, h=None, leaf=None, style="door"):
-        """Requests an opening between two spaces. style: door | open | counter. `near` is a plan point."""
+    def door(self, a, b, near=None, w=DOOR_W, h=None, leaf=None, style="door", hinge=None):
+        """Requests an opening between two spaces. style: door | open | counter. `near` is a plan point.
+        A leaf hangs on the left of whoever comes in, unless the point `hinge` lies on the other side of the opening."""
         if a is not None and (b is not None or near is not None):
+            if hinge is not None:
+                self.hinges[tuple(np.round(near, 3))] = np.asarray(hinge, float)
             self.requests.append((a, b, near, w, h, leaf, style))
 
     def glass(self, a, b):
@@ -440,6 +527,8 @@ class Floor:
         return "wall"
 
     def thickness(self, a, b):
+        if self.exact:
+            return self.exact(a, b)
         t = [s.wall_t for s in (a, b) if s.wall_t]
         if t:
             return max(t)
@@ -491,6 +580,10 @@ class Floor:
                         rel = self.relation(S[l], S[r])
                         if rel != "none":
                             self.walls.append(Wall(p, q, S[l], S[r], self.thickness(S[l], S[r]), rel))
+        if self.exact:
+            self._join()
+            if self.bends:
+                self.walls = self.bends(self.walls)
         for p, q, t, h, mat in self.extra:
             w = Wall(p, q, None, None, t, "wall")
             w.top, w.mat = h, mat
@@ -517,6 +610,9 @@ class Floor:
         if real:
             pts = shapely.points(np.array([w.p for w in real] + [w.q for w in real]))
             on_edge = shapely.distance(self.outline.boundary, pts) < 4e-3
+        if self.exact:
+            self._mitres(real)
+        if real:
             for j, w in enumerate(real):
                 for e in (0, 1):
                     if on_edge[j + e * len(real)] and w.ext[e] == 0:
@@ -524,11 +620,103 @@ class Floor:
         for s in S:
             s.doors = []
 
+    def _mitres(self, real):
+        """Measured plans: how far a wall runs on at its ends. At a bend up to where the outer faces meet, at a junction to the far side of the
+        wall it runs into. Where a wall gets thicker or thinner, its middle line makes a small jog: there the two parts just overlap."""
+        P = np.array([p for w in real for p in (w.p, w.q)])
+        tree = shapely.STRtree(shapely.points(P))
+        i, j = tree.query(shapely.points(P), predicate="dwithin", distance=0.006)
+        meet = {}
+        for a, b in zip(i, j):
+            if a // 2 != b // 2:
+                meet.setdefault(a, []).append((real[b // 2], b % 2))
+        if self.on_lines:
+            self.on_lines(real, meet)
+        away = lambda w, e: -w.d if e else w.d                               # from its end into the wall
+        cross = lambda u, v: float(u[0] * v[1] - u[1] * v[0])
+        for k, w in enumerate(real):
+            for e in (0, 1):
+                x, run, d, end = None, None, -away(w, e), w.q if e else w.p
+                M, past = meet.get(2 * k + e, ()), []
+                if self.on_lines and w.style == "wall" and w.top is None:    # its end is cut along the far side of the other wall
+                    F = []
+                    for o, oe in M:
+                        u, far = away(o, oe), o.n if o.n @ d > 0 else -o.n
+                        if o.top is None and abs(cross(d, u)) > 0.3:
+                            pt = (o.q if oe else o.p) + far * (o.t / 2 + 0.0002)
+                            F.append((cross(pt - end, u) / cross(d, u), u, (pt, far)))
+                    straight = [f for f in F if any(f[1] @ g[1] < -0.94 and abs(f[0] - g[0]) < 0.012 for g in F)]       # a wall that goes on here, without a jog
+                    past = [f[1] for f in straight]
+                    w.cut[e] = [f[2] for f in straight or sorted(F, key=lambda f: -f[0])[:1]]
+                for o, oe in M:
+                    u = away(o, oe)
+                    c, s_ = float(d @ u), abs(cross(d, o.d))
+                    a, b = w.t / 2, o.t / 2
+                    if s_ < 0.02 and c < 0:                                  # lies on this wall itself
+                        continue
+                    y = 0.0
+                    if s_ > 1e-4:                                            # where the outer side of this wall meets the far side of the other one
+                        out, far = -w.n if w.n @ u > 0 else w.n, o.n if o.n @ d > 0 else -o.n
+                        y = cross((o.q if oe else o.p) + far * b - end - out * a, u) / cross(d, u)
+                    y = max(0.0, min(y, a * s_ / c)) if c > 1e-3 else max(-0.4 * w.L, min(y, 2.5 * max(a, b)))
+                    if c > 0.64 and (run is None or c > run[0]):
+                        run = c, y
+                    if past and not any(u is v or u @ v > 0.9999 for v in past):
+                        continue
+                    x = y if x is None else min(x, y) if past else max(x, y)     # neither corner sticks out of its far side
+                w.ext[e] = (run[1] if run else x or 0.0) + 0.0004
+        for k, w in enumerate(real):
+            if w.L > 0.45 or w.top is not None:
+                continue
+            best = None
+            for A, ea in meet.get(2 * k, ()):
+                for B, eb in meet.get(2 * k + 1, ()):
+                    da, db = away(A, ea), away(B, eb)
+                    v = (B.q if eb else B.p) - (A.q if ea else A.p)
+                    if self.on_lines and w.L > 0.2 and abs(A.d @ w.d) > 0.9:   # no jog, a wall of its own
+                        continue
+                    if A is not B and da @ db < -0.97 and da @ w.d < 0.1 and abs(v @ A.n) < (A.t + B.t) / 2 - 0.02 and (best is None or A.L + B.L > best[0]):
+                        best = A.L + B.L, A, ea, B, eb, abs(float(v @ A.d)) / 2 + 0.01
+            if best:
+                _, A, ea, B, eb, x = best
+                A.ext[ea], B.ext[eb], A.cut[ea], B.cut[eb] = x, x, (), ()
+                w.t, w.ext, w.cut = 0.01, [0.0, 0.0], [(), ()]
+
+    def _join(self):
+        """Measured plans: pieces of wall in one line are one wall, if the spaces along each side are open to each other. A door may cross from one to the next."""
+        flow = lambda A, B: all(x is y or not (x.solid or y.solid) and self.relation(x, y) == "open" for x in A for y in B)
+        for w in self.walls:
+            w.sides = [[w.a], [w.b]]
+        k = 0
+        while k < len(self.walls):
+            w, k = self.walls[k], k + 1
+            if w.style == "open":
+                continue
+            for v in self.walls:
+                if v is w or v.style != w.style or v.t != w.t or abs(w.d @ v.d) < 0.9998:
+                    continue
+                e = next((e for e in (w.p, w.q) if min(np.hypot(*(e - v.p)), np.hypot(*(e - v.q))) < 0.004), None)
+                if e is None:
+                    continue
+                far = v.q if np.hypot(*(e - v.p)) < 0.004 else v.p
+                near = w.q if e is w.p else w.p
+                if (far - e) @ (near - e) > 0 or abs((far - w.p) @ w.n) > 0.006:
+                    continue
+                A, B = v.sides if w.n @ v.n > 0 else v.sides[::-1]
+                if not (flow(w.sides[0], A) and flow(w.sides[1], B)):
+                    continue
+                p, q = (far, w.q) if e is w.p else (w.p, far)
+                new = Wall(p, q, *(max(S, key=lambda s: s.shaft) for S in (w.sides[0] + A, w.sides[1] + B)), w.t, w.style)        # the higher one tells how far up it goes
+                new.sides = [w.sides[0] + A, w.sides[1] + B]
+                self.walls = [new if x is w else x for x in self.walls if x is not v]
+                k = 0
+                break
+
     # -- doors --------------------------------------------------------------------------------------------------------
     def _place(self, w, s, width, h, kind, leaf, yaw, info="single"):
         op = Op(s - width / 2, s + width / 2, 0.0, h, kind, leaf, yaw, info)
         w.ops.append(op)
-        for sp in (w.a, w.b):
+        for sp in {id(s): s for S in getattr(w, "sides", ((w.a,), (w.b,))) for s in S}.values():
             if sp is not None:
                 sp.doors.append((w, op))
         return op
@@ -537,6 +725,10 @@ class Floor:
         if b is None:                # whatever lies on the other side
             return [w for w in self.walls if w.style in ("wall", "glass") and w.a is not None and a in (w.a, w.b) and w.L >= width + 2 * margin
                     and not any((s.void and not void) or s.solid or s.type == "stair" or s is not a and s.type == "bath" for s in (w.a, w.b))]
+        if self.exact:
+            has = lambda S, s: any(x is s for x in S)
+            return [w for w in self.walls if w.style in ("wall", "glass") and w.a is not None and w.L >= width + 2 * margin
+                    and (has(w.sides[0], a) and has(w.sides[1], b) or has(w.sides[0], b) and has(w.sides[1], a))]
         return [w for w in self.walls if w.style in ("wall", "glass") and w.a is not None and
                 ((w.a is a and w.b is b) or (w.a is b and w.b is a)) and w.L >= width + 2 * margin]
 
@@ -559,6 +751,20 @@ class Floor:
                 if not self._hall(sp).covers(Polygon([a + k0, b + k0, b + k1, a + k1])):
                     return False
         return True
+
+    def _fixed(self, w, want, width):
+        """Measured plans: the door stays where it is drawn, or as near as the walls beside it allow."""
+        h, D = w.n * (w.t / 2 + 0.02), width / 2 + 0.02
+        frame = lambda s: Polygon([w.at(s - D) - h, w.at(s + D) - h, w.at(s + D) + h, w.at(s - D) + h])
+        zone = Polygon([w.p - h, w.q - h, w.q + h, w.p + h])
+        near = [v.rect() for v in self.walls if v is not w and v.style != "open"]
+        near = [shapely.buffer(g, -0.012, join_style="mitre") for v, g in zip([v for v in self.walls if v is not w and v.style != "open"], near)
+                if g.intersects(zone) and abs(v.d @ w.d) < 0.97]                       # what runs on in the same direction is not in the way
+        for k in range(0, 80):
+            for s in ((want + k * 0.01, want - k * 0.01) if k else (want,)):
+                if D - 0.02 <= s <= w.L - D + 0.02 and w.free(s - width / 2, s + width / 2, 0.02) and not any(g.intersects(frame(s)) for g in near):
+                    return s
+        return None
 
     def _slot(self, w, want, width, margin=0.16, strict=0):
         """Free position on the wall closest to `want`, or None. strict 2: only with free floor on both sides, 1: only where the way in is wide enough."""
@@ -604,15 +810,17 @@ class Floor:
         if any("lift" in s.opts for s in self.spaces):
             from interior_stairs import lift_openings
             lift_openings(self.b, self)
+        named = lambda s: next(iter(self.find(s)), s) if isinstance(s, str) else s        # stairs join the plan last: they are asked for by name
         for a, b, near, width, h, leaf, style in self.requests:
+            a, b = named(a), named(b)
             if a not in self.spaces or (b is not None and b not in self.spaces):
                 self.problems.append(f"door between missing spaces {a} {b}")
                 continue
             best = None
             for width_ in ((width, 1.0) if width > 1.0 else (width,)):
-                for w in self._candidates(a, b, width_, 0.08, style == "window"):
+                for w in self._candidates(a, b, width_, 0.0 if self.exact else 0.08, style == "window"):
                     want = w.L / 2 if near is None else float((np.asarray(near) - w.p) @ w.d)
-                    s = self._slot(w, want, width_, 0.08)
+                    s = self._fixed(w, want, width_) if self.exact else self._slot(w, want, width_, 0.08)
                     if s is None:
                         continue
                     dist = abs(s - want) - 0.2 * w.L if near is None else float(np.hypot(*(w.at(s) - near)))
@@ -637,7 +845,9 @@ class Floor:
                 continue
             leaf = self._leaf(into, w, leaf)
             h = h or (DOUBLE_H if leaf == "door_glass_double" else DOOR_H)
-            self._place(w, s, width_, h, style, leaf, yaw_of(w.n if into is w.a else -w.n), "double" if width_ > 1.5 else "single")
+            op = self._place(w, s, width_, h, style, leaf, yaw_of(w.n if into is w.a else -w.n), "double" if width_ > 1.5 else "single")
+            hinge = None if near is None else self.hinges.get(tuple(np.round(near, 3)))
+            op.turn = hinge is not None and float((hinge - w.at(s)) @ right(op.yaw)) > 0
         if not self.no_auto:
             self._auto_doors()
 
@@ -818,6 +1028,11 @@ class Floor:
         cols = [c for c, _ in self.columns]
         rects = [w.rect() for w in self.walls if w.style in ("wall", "glass")]
         self.solid = solid = shapely.union_all(rects + cols, grid_size=1e-3) if rects or cols else Polygon()
+        if self.on_lines:
+            slits = self._slits(cols)
+            slits += self._corners(shapely.union_all([solid, *slits], grid_size=1e-3))
+            self.solid = solid = shapely.union_all([solid, *slits], grid_size=1e-3)
+            self.filled = [(p, B.palette["wall"]) for p in slits if p.area > 3e-4]
         for s in self.spaces:
             f = B.finish_of(s)
             s.floor, s.wall, s.ceil = s.floor or f[2], s.wall or f[3], s.ceil or f[1]
@@ -833,10 +1048,76 @@ class Floor:
             s.top = s.top_y or (self.next_y if s.shaft else self.y + h)
             net = clean(shapely.difference(s.poly, solid, grid_size=1e-3), min_area=0.03)
             s.parts = [crisp(p) for p in net if not shrink(p, 0.02, join_style="mitre").is_empty]
+            if self.exact and len(s.parts) > 1:               # slivers between two walls
+                way = shapely.union_all([LineString([w.p, w.q]) for w in self.walls if w.style == "open" and any(x is s for x in (w.a, w.b))])
+                s.parts = [p for p in s.parts if p.area > 0.3 or not way.is_empty and p.distance(way) < 0.02]
             s.net = max(s.parts, key=lambda p: p.area) if s.parts else None
+        if self.on_lines:
+            self._crumbs()
+        if self.exact:                                        # a needle of a few millimetres between two walls would stand in the room
+            for s in self.spaces:
+                if any(p.interiors for p in s.parts):
+                    s.parts = [Polygon(p.exterior, [r for r in p.interiors if not shrink(Polygon(r), 0.006).is_empty]) for p in s.parts]
+                    s.net = max(s.parts, key=lambda p: p.area)
         for w in self.walls:
             if w.style == "glass":
                 self._glaze(w)
+
+    def _slits(self, cols, wide=0.06):
+        """Measured plans: gaps of a few centimetres that stay open where the ends of walls meet, also at the outer wall. They are part of the walls, or one
+        could look through them into the next room."""
+        g1, mitre = dict(grid_size=1e-3), dict(join_style="mitre")
+        outside = shapely.difference(shapely.buffer(self.outline, 0.3, **mitre), self.outline, **g1)
+        full = shapely.union_all([w.rect() for w in self.walls if w.style in ("wall", "glass") and w.top is None] + cols + [outside], **g1)
+        shut = shapely.buffer(shapely.buffer(full, wide / 2, **mitre), -wide / 2, **mitre)
+        win = shapely.union_all([LineString([a, b]) for a, b, *_ in self.windows])
+        shut = multi(polygons(shapely.intersection(shut, self.outline, **g1)))
+        return [p for p in polygons(shapely.difference(shut, shapely.union_all([full, self.solid], **g1), **g1))
+                if not shrink(p, 0.001).is_empty and shapely.intersection(shapely.buffer(p, 0.01), win).length < 0.1]
+
+    def _corners(self, solid, reach=0.12):
+        """Measured plans: an outside corner where one or both walls end a few centimetres before the point in which their faces meet. The plan has a sharp
+        corner there, so the notch between the two ends is filled."""
+        out = []
+        free = multi(polygons(shapely.difference(shapely.union_all([s.poly for s in self.spaces if not s.solid], grid_size=1e-3), solid, grid_size=1e-3)))
+        for g in polygons(shapely.simplify(free, 0.002)):
+            g = shapely.geometry.polygon.orient(g)
+            for r in (g.exterior, *g.interiors):
+                P = shapely.get_coordinates(r)[:-1]
+                n, D = len(P), np.roll(P, -1, 0) - P
+                L = np.hypot(*D.T)
+                D = D / L[:, None]
+                for i in np.nonzero(L > 0.15)[0]:
+                    k = next((k for k in range(1, min(5, n)) if L[(i + k) % n] > 0.15), 1)
+                    j = (i + k) % n
+                    turn = float(D[i][0] * D[j][1] - D[i][1] * D[j][0])
+                    if k == 1 or abs(turn) < 0.5:
+                        continue
+                    v = P[j] - P[(i + 1) % n]
+                    t = float(v[0] * D[j][1] - v[1] * D[j][0]) / turn
+                    u = float((P[(i + 1) % n] + D[i] * t - P[j]) @ -D[j])
+                    if 0.012 < t < reach and 0.012 < u < reach:
+                        out += polygons(shapely.intersection(shapely.buffer(Polygon([P[(i + 1) % n] + D[i] * t] + [P[(i + m) % n] for m in range(k, 0, -1)]), 0.0), free, grid_size=1e-3))
+        return [p for p in out if p.area > 1e-4]
+
+    def _crumbs(self):
+        """Measured plans: at some corners the area of a room or a block reaches a few centimetres past the walls that were put on their lines, or a strip belongs
+        to nobody. Such a bit goes to the room it lies in, or a small prism would stand there."""
+        rooms = [s for s in self.spaces if s.parts and not s.solid]
+        rest = shapely.difference(self.outline, shapely.union_all([s.poly for s in self.spaces], grid_size=1e-3), grid_size=1e-3)
+        for s, g in [(s, s.poly) for s in self.spaces] + [(None, rest)]:
+            for p in polygons(shapely.difference(g, self.solid, grid_size=1e-3)):
+                if p.area > 0.05 or s is None and shrink(p, 0.0015).is_empty or s is not None and any(q.covers(p.representative_point()) for q in s.parts):
+                    continue
+                edge = {id(r): sum(shapely.length(shapely.intersection(p.exterior, shapely.buffer(q, 0.0012))) for q in r.parts if q.distance(p) < 0.0012) for r in rooms if r is not s}
+                r = max((r for r in rooms if r is not s), key=lambda r: edge[id(r)])
+                if edge[id(r)] > 0.004:
+                    more = shapely.union_all([*r.parts, shapely.buffer(p, 0.001, join_style="mitre")])
+                    r.parts = [crisp(q) for q in clean(shapely.difference(more, self.solid, grid_size=1e-3), min_area=0.03)]
+                    r.net = max(r.parts, key=lambda q: q.area)
+        for s in rooms:                                           # what another room has now does not stay with this one as well, its walls would be there twice
+            if len(s.parts) > 1:
+                s.parts = [p for p in s.parts if p.area > 0.05 or not any(q.covers(p.representative_point()) for r in rooms if r is not s for q in r.parts)]
 
     def _glaze(self, w):
         """Fills the free stretches of a glazed partition with panes and puts transoms over its doors."""
@@ -856,7 +1137,9 @@ class Floor:
         """Writes faces, floors, ceilings, trim and collision of the storey."""
         B, y = self.b, self.y
         rings = [(s, shapely.get_coordinates(r)) for s in self.spaces if not s.solid for p in s.parts for r in (p.exterior, *p.interiors)]
-        self.edges = {}
+        if self.exact:
+            rings = self._split(rings)
+        self.edges, self._faces = {}, None
         if rings:
             P, Q = np.concatenate([c[:-1] for _, c in rings]), np.concatenate([c[1:] for _, c in rings])
             D = Q - P
@@ -882,11 +1165,19 @@ class Floor:
                 return np.where(off[np.arange(len(P)), j] < 9, j, -1)
             hit = match(real, lambda d, t: np.abs(d - t / 2), 0.006, 0.004)
             ohit = match(opened, lambda d, t: d, 0.004, 0.004)
+            if self.exact:                                    # the end of a wall may lie in the line between two spaces that are open to each other
+                ohit[shapely.intersects(self.solid, shapely.points(M - N * 0.012))] = -1
             pts = shapely.points(M)
             outer = shapely.distance(self.outline.boundary, pts) < 0.012
             colm = np.full(len(P), -1)
             for j, (c, _) in enumerate(self.columns):
                 colm[shapely.distance(c.boundary, pts) < 0.005] = j
+            loose = np.full(len(P), -1)                       # a hair of an edge between two spaces, too short to count as a wall
+            if self.exact:
+                c = np.nonzero((hit < 0) & (ohit < 0) & (colm < 0) & ~outer)[0]
+                nets = [multi(s.parts) if s.parts and not s.solid else Polygon() for s in self.spaces]
+                i, j = shapely.STRtree(nets).query(shapely.points((M - N * 0.012)[c]), predicate="intersects")
+                loose[c[i]] = j
             win = self.windows
             WA, WB = (np.array([w[i] for w in win]) if win else np.zeros((0, 2)) for i in (0, 1))
             k = 0
@@ -911,6 +1202,8 @@ class Floor:
                     elif ohit[i] >= 0:
                         w = opened[ohit[i]]
                         e["wall"], e["kind"], e["other"] = w, "open", w.b if N[i] @ w.n > 0 else w.a
+                    elif loose[i] >= 0:
+                        e["kind"], e["other"] = "open", self.spaces[loose[i]]
                     elif outer[i]:
                         e["kind"] = "outer"
                         if win:
@@ -921,36 +1214,230 @@ class Floor:
                                 e["holes"].append((min(sa[j], sb[j]), max(sa[j], sb[j]), win[j][2], win[j][3], win[j][4]))
                 k += len(c) - 1
                 self.edges.setdefault(id(s), []).append(info)
+            if self.exact:
+                for s in self.spaces:
+                    for info in self.edges.get(id(s), ()):
+                        for e in [e for e in info if e["kind"] == "cap" and e["L"] < 0.13]:             # a corner that was filled (_corners) is a piece of the wall in whose line it lies: its paint goes on
+                            i = next(i for i, x in enumerate(info) if x is e)
+                            for x, end in ((info[i - 1], 1), (info[(i + 1) % len(info)], 0)):
+                                if x["kind"] == "wall" and x["L"] > 0.15 and float(x["d"] @ e["d"]) > 0.999 and abs(float((e["q" if end else "p"] - x["p"]) @ x["n"])) < 0.0015:
+                                    self._turn(x, *((x["p"], e["q"]) if end else (e["p"], x["q"])))
+                                    del info[i]
+                                    break
+                        for i, e in enumerate(info):          # behind a step of a few millimetres lies the same room: part of the wall all the same, unless it stands in an opening
+                            if e["kind"] == "open" and e["other"] is s and e["L"] < 0.012 and all(x["kind"] != "open" or x["other"] is s for x in (info[i - 1], info[(i + 1) % len(info)])):
+                                e["kind"], e["other"] = "cap", None
+                        self._soften(info)
+                        for a, b in zip(info, info[1:] + info[:1]):             # glass on both sides of a bend: no hair of wall stays between the two openings
+                            u, v = next((h for h in a["holes"] if 0 <= a["L"] - h[1] < 0.008), None), next((h for h in b["holes"] if 0 <= h[0] < 0.008), None)
+                            if u and v and "wall" not in (a["kind"], b["kind"]):
+                                a["holes"][a["holes"].index(u)], b["holes"][b["holes"].index(v)] = (u[0], a["L"], *u[2:]), (0.0, *v[1:])
+                self._weld()
             for s in self.spaces:
                 for info in self.edges.get(id(s), ()):
                     self._ring(s, B.mesh(s.section or self.level), info)
                 if s.opts.get("drop"):
                     self._sunk(s)
         tall = shapely.union_all([w.rect() for w in self.walls if w.top is None and w.style in ("wall", "glass")] + [c for c, _ in self.columns])
+        rooms = None
+        if self.exact:                                        # and the floor in the openings of the doors, two floors at one height would flicker
+            sills = [shapely.buffer(Polygon([p - h, q - h, q + h, p + h]), -0.001) for w in self.walls if w.style in ("wall", "glass") for o in w.ops if o.kind not in ("glass", "counter", "lift")
+                     for p, q, h in [(w.at(o.s0), w.at(o.s1), w.n * w.t / 2)]]
+            rooms = shapely.union_all([p for s in self.spaces if not s.solid for p in s.parts] + [w.rect() for w in self.walls if w.top is not None] + sills, grid_size=1e-3)
+
+        def wide(g):
+            """Measured plans: a little into the walls. Faces that lean against each other (_soften) leave the edge of the room by up to a centimetre, one would see through the slit."""
+            if rooms is None:
+                return g
+            return multi(polygons(shapely.union_all([g, *polygons(shapely.difference(shapely.buffer(g, 0.014, join_style="mitre"), rooms, grid_size=1e-3))], grid_size=1e-3)))
         for s in self.spaces:
             if s.solid or not s.parts:
                 continue
             mesh, net = B.mesh(s.section or self.level), multi(s.parts)
             if not s.void and s.floor:
-                g, yf = net if s.floor_poly is None else multi(polygons(shapely.intersection(net, s.floor_poly, grid_size=1e-3))), y - s.opts.get("drop", 0.0)
+                g, yf = (net if s.base else wide(net)) if s.floor_poly is None else multi(polygons(shapely.intersection(net, s.floor_poly, grid_size=1e-3))), y - s.opts.get("drop", 0.0)
                 for q, mat in reversed(self.inlays):
-                    q = multi(polygons(q))                   # a rug may arrive with stray lines from its trimming
+                    q = multi(polygons(q() if callable(q) else q))                   # a rug may arrive with stray lines from its trimming
                     if q.intersects(g):
                         x = multi(polygons(shapely.intersection(g, q, grid_size=1e-3)))
-                        mesh.flat(mat, x, yf, True)
+                        mesh.flat(mat, x, yf, True, s.opts.get("grain"))
                         g = multi(polygons(shapely.difference(g, q, grid_size=1e-3)))
-                mesh.flat(s.floor, g, yf, True)
+                mesh.flat(s.floor, g, yf, True, s.opts.get("grain"))
             if not s.shaft and s.ceil:
                 over = [w.rect() for w in self.walls if w.top is not None and w.style in ("wall", "glass") and self.y + w.top < s.top - 0.01]
                 if over:                                          # the ceiling goes on above walls that do not reach it
-                    over = shapely.difference(shapely.intersection(s.poly, shapely.union_all(over), grid_size=1e-3), tall, grid_size=1e-3)
+                    over = shapely.difference(multi(polygons(shapely.intersection(s.poly, shapely.union_all(over), grid_size=1e-3))), tall, grid_size=1e-3)
                     net = multi(polygons(shapely.union_all([net, *polygons(over)], grid_size=1e-3)))
+                net = wide(net)
                 mesh.flat(s.ceil, net if s.ceil_poly is None else multi(polygons(shapely.intersection(net, s.ceil_poly, grid_size=1e-3))), s.top, False)
         self._underlay()
         self._wall_parts()
         self._collide()
         for f in self.fittings:
             f(self)
+
+    @staticmethod
+    def _turn(e, p, q):
+        """Puts a face between two other points."""
+        k = float((e["p"] - p) @ e["d"])                            # the start may move along the wall: what is measured from it moves too
+        v = q - p
+        L = float(np.hypot(*v))
+        d = v / L
+        e.update(p=p, q=q, L=L, d=d, n=np.array([-d[1], d[0]]), holes=[(h[0] + k, h[1] + k, *h[2:]) for h in e["holes"]])
+
+    def _weld(self, tol=0.006):
+        """Measured plans: where two rooms are open to each other, the walls of both end in the same point. Corners are rounded and faces lean (_soften) in
+        every room on its own, and a crack of a millimetre from the floor to the ceiling lets the light behind it through."""
+        nodes = [(info, i) for s in self.spaces for info in self.edges.get(id(s), ()) for i, e in enumerate(info) if "open" in (e["kind"], info[i - 1]["kind"])]
+        if not nodes:
+            return
+        X = np.array([info[i]["p"] for info, i in nodes])
+        near = np.hypot(X[:, None, 0] - X[None, :, 0], X[:, None, 1] - X[None, :, 1])
+        group = {i: [i] for i in range(len(nodes))}
+        for a, b in sorted(zip(*np.nonzero(np.triu(near < tol, 1))), key=lambda k: near[k]):
+            g, h = group[a], group[b]
+            if g is not h and not {id(nodes[k][0]) for k in g} & {id(nodes[k][0]) for k in h}:         # two corners of one room stay two
+                g += h
+                for k in h:
+                    group[k] = g
+        for g in {id(g): g for g in group.values()}.values():
+            to = X[g].mean(0)
+            for info, i in (nodes[k] for k in g if len(g) > 1):
+                e, a = info[i], info[i - 1]
+                if min(np.hypot(*(e["q"] - to)), np.hypot(*(a["p"] - to))) > 1e-3:
+                    self._turn(e, to, e["q"])
+                    self._turn(a, a["p"], to)
+
+    @staticmethod
+    def _soften(info, tol=0.033):
+        """Measured plans: where two walls in one line meet with a step of millimetres, its hair of a face flickers. The one that stands further back
+        leans forward to the other, over as long a way as its doors and windows leave free. Only what one sees changes, not the walls themselves."""
+        def plain(e):
+            return e["kind"] != "open" and e.get("round") is None and (e["wall"] is None or e["wall"].top is None)
+
+        turn = Floor._turn
+
+        def join(i, end):
+            """A short piece without openings becomes one with the wall that goes on in its line behind it. Returns where the two are now."""
+            e, x = info[i], info[(i - 1 if end else i + 1) % len(info)]
+            p, q = (x["p"], e["q"]) if end else (e["p"], x["q"])
+            v = (q - p) / max(float(np.hypot(*(q - p))), 1e-9)
+            if e["L"] > 0.4 or e["holes"] or not plain(x) or float(x["d"] @ e["d"]) < 0.9995 or abs(float(((e["p"] if end else e["q"]) - p) @ [-v[1], v[0]])) > 0.001:
+                return None
+            keep, gone = (e, x) if x["L"] < e["L"] and not x["holes"] else (x, e)
+            turn(keep, p, q)
+            info[:] = [y for y in info if y is not gone]
+            return next(k for k, y in enumerate(info) if y is keep)
+
+        def bring(i, end, to):
+            """Moves the start (0) or the end (1) of a wall to a point beside it."""
+            while (k := join(i, end)) is not None and len(info) > 5:
+                i = k
+            e = info[i]
+            free = e["L"] if not e["holes"] else e["L"] - max(h[1] for h in e["holes"]) - 0.09 if end else min(h[0] for h in e["holes"]) - 0.09
+            r = min(free, 3.0)
+            off = abs(float((to - (e["q"] if end else e["p"])) @ e["n"]))
+            x = info[(i - 1 if end else i + 1) % len(info)]
+            if e["L"] < 0.4 and not e["holes"] and off > 0.05 * r and plain(x) and x["L"] > 0.1 and abs(float(x["d"] @ e["d"])) < 0.3 and all(h[0] > 0.1 and h[1] < x["L"] - 0.1 for h in x["holes"]):
+                far = e["p"] if end else e["q"]                     # a short piece up to a corner: all of it moves, and the wall round the corner with it
+                far = far + x["d"] * float((to - far) @ e["n"]) / float(x["d"] @ e["n"])
+                turn(x, *((x["p"], far) if end else (far, x["q"])))
+                turn(e, *((far, to) if end else (to, far)))
+                return True
+            if r <= 0.02 or off > max(0.006, 0.07 * r) or off > 0.5 * r:
+                if off > 0.0105 or e["L"] < 0.5 or not e["holes"] or any(h[4] != "door" for h in e["holes"]):
+                    return False
+                turn(e, *((e["p"], to) if end else (to, e["q"])))   # all of it: the trim of a door stands 15 mm proud of the wall
+                return True
+            if r > e["L"] - 0.15:
+                turn(e, *((e["p"], to) if end else (to, e["q"])))
+                return True
+            new = dict(e, holes=[])
+            if end:
+                m = e["p"] + e["d"] * (e["L"] - r)
+                turn(new, m, to)
+                e.update(q=m, L=e["L"] - r)
+                info.insert(i + 1, new)
+            else:
+                m = e["p"] + e["d"] * r
+                turn(new, to, m)
+                turn(e, m, e["q"])
+                info.insert(i, new)
+            return True
+        i = 0
+        while i < len(info) and len(info) > 4:                      # a hair of a face that runs on like its neighbour joins it: thinner than a pixel it would glitter
+            e, a, b = info[i], info[i - 1], info[(i + 1) % len(info)]
+            w = next((x for x in (a, b) if plain(x) and x["d"] @ e["d"] > 0.98 and x["L"] > e["L"]), None)
+            if e["L"] < 0.012 and plain(e) and not e["holes"] and w is not None:
+                turn(w, *((a["p"], e["q"]) if w is a else (e["p"], b["q"])))
+                del info[i]
+            else:
+                i += 1
+        i = 0
+        while i < len(info) and len(info) > 5:                      # a step in several pieces counts as one
+            e, b = info[i], info[(i + 1) % len(info)]
+            L = float(np.hypot(*(b["q"] - e["p"])))
+            if all(plain(x) and not x["holes"] and x["L"] < tol for x in (e, b)) and 1e-4 < L < tol:
+                turn(e, e["p"], b["q"])
+                del info[(i + 1) % len(info)]
+            else:
+                i += 1
+        i = 0
+        while i < len(info) and len(info) > 4:
+            e, a, b = info[i], info[i - 1], info[(i + 1) % len(info)]
+            crack = e["kind"] == "open" and e["L"] < 0.012          # nobody passes there
+            if e["L"] < tol and all(plain(x) or x is e and crack for x in (e, a, b)) and not e["holes"] and float(a["d"] @ b["d"]) > 0.98 and max(a["L"], b["L"]) > 2 * e["L"]:
+                u = e["q"] - e["p"]
+                out = float(u @ (a["n"] + b["n"])) / 2
+                first = (i - 1) % len(info), (i + 1) % len(info)
+                if abs(out) < 0.0008:                               # just a short piece in the same line
+                    order = [(first[0], 1, e["q"]), (first[1], 0, e["p"])] if a["L"] > b["L"] else [(first[1], 0, e["p"]), (first[0], 1, e["q"])]
+                else:                                               # out > 0: the end of the step lies further inside the room. Where that wall is too short, the other one leans back
+                    order = [(first[0], 1, e["q"]), (first[1], 0, e["p"])][::1 if out > 0 else -1][:2 if abs(out) < 0.015 else 1]
+                n = len(info)
+                if any(bring(*o) for o in order):
+                    k = next(j for j, x in enumerate(info) if x is e)
+                    del info[k]
+                    i = max(0, k - 1 if len(info) >= n else k)
+                    continue
+            elif crack and plain(a) and plain(b):                   # in a corner: the wall in whose line it lies goes on
+                u = (e["q"] - e["p"]) / e["L"]
+                if max(float(u @ a["d"]), float(u @ b["d"])) > 0.95:
+                    turn(*((a, a["p"], e["q"]) if u @ a["d"] > u @ b["d"] else (b, e["p"], b["q"])))
+                    del info[i]
+                    continue
+            elif plain(e) and e["L"] < 0.012 and not e["holes"] and (a["kind"] == "open") != (b["kind"] == "open"):      # where the wall goes on in the next space
+                if bring(*(((i - 1) % len(info), 1, e["q"]) if b["kind"] == "open" else ((i + 1) % len(info), 0, e["p"]))):
+                    k = next(j for j, x in enumerate(info) if x is e)
+                    del info[k]
+                    i = max(0, k - 1)
+                    continue
+            i += 1
+
+    def _split(self, rings, tol=0.0025):
+        """Measured plans: the corners of the walls become corners of the rooms too, wherever they lie on their edges."""
+        C = shapely.get_coordinates([w.rect() for w in self.walls if w.style in ("wall", "glass")])
+        if not len(C):
+            return rings
+        C, out = np.round(C, 3), []
+        tree = shapely.STRtree(shapely.points(C))
+        for s, c in rings:
+            ring = []
+            for a, b in zip(c[:-1], c[1:]):
+                L = float(np.hypot(*(b - a)))
+                ring.append(a)
+                if L < 0.03:
+                    continue
+                k = tree.query(LineString([a, b]), predicate="dwithin", distance=tol)
+                t = np.unique(np.round((C[k] - a) @ (b - a) / L, 3))
+                last = 0.0
+                for x in t[(t > 0.012) & (t < L - 0.012)]:
+                    if x - last > 0.012:
+                        ring.append(a + (b - a) * x / L)
+                        last = x
+            ring.append(c[-1])
+            out.append((s, np.array(ring)))
+        return out
 
     def _underlay(self):
         """Bare concrete just below the floors of the whole storey, also under the walls and a little into the outer wall. The floor of a room
@@ -997,7 +1484,9 @@ class Floor:
     def _accent(self, s, e):
         if e["mat"]:
             return e["mat"]
-        if not s.accent or e["kind"] not in ("wall", "outer"):
+        if s.accent and callable(s.accent[1]) and e["kind"] != "column":            # asked for every piece, also for the ends of walls
+            return s.accent[0] if s.accent[1](e) else s.wall
+        if not s.accent or e["kind"] not in ("wall", "outer") and not (self.exact and s.accent[1] == "long"):
             return s.wall
         mat, how = s.accent[:2]
         if how == "all":
@@ -1005,19 +1494,46 @@ class Floor:
         if how == "long":
             best = max((x for r in self.edges[id(s)] for x in r if x["kind"] == "wall" and not any(h[2] < 0.05 for h in x["holes"])),
                        key=lambda x: x["L"], default=None)
+            if self.exact and best is not None:
+                return mat if any(x is e for x in self._run(s, best)) else s.wall
             return mat if best is e else s.wall
         if how == "outer":
             return mat if e["kind"] == "outer" else s.wall
         return mat if e["n"] @ -fwd(how) > 0.9 else s.wall
 
+    def _run(self, s, e):
+        """Measured plans: all the pieces of a wall up to its next real corner. A step of a few centimetres belongs to it."""
+        ring = next(r for r in self.edges[id(s)] if any(x is e for x in r))
+        i, out = next(k for k, x in enumerate(ring) if x is e), [e]
+        for way in (1, -1):
+            step = []
+            for k in range(1, len(ring)):
+                x = ring[(i + way * k) % len(ring)]
+                if x["kind"] == "open" or x.get("round") is not None:
+                    break
+                if x["d"] @ e["d"] > 0.99 and x["L"] > 0.06 and abs((x["p"] + x["q"] - e["p"] - e["q"]) @ e["n"]) / 2 < 0.05 + 0.04 * abs((x["p"] + x["q"] - e["p"] - e["q"]) @ e["d"]) / 2:
+                    out += step + [x]
+                    step = []
+                elif sum(y["L"] for y in step) + x["L"] < 0.08:
+                    step.append(x)
+                else:
+                    break
+        return out
+
     def _ring(self, s, mesh, info):
         y, B = self.y, self.b
+        if self.exact:                                        # measured walls bend by a degree here and there: tiles and blocks run on across that
+            seen = []
+            for e in sorted(info, key=lambda e: -e["L"]):
+                e["along"] = next((d for d in seen if d @ e["d"] > 0.995), e["d"])
+                if e["along"] is e["d"]:
+                    seen.append(e["d"])
         for i, e in enumerate(info):
             if e["kind"] == "open":
                 o = e["other"]
                 if o is None:
                     continue
-                if o.top is not None and s.top > o.top + 0.01 and not o.solid:
+                if o.top is not None and s.top > o.top + 0.01 and not o.solid and not (s.shaft and o.opts.get("under")):     # "under": a flight runs on above it
                     mat = s.opts.get("fascia") or s.wall or B.palette["wall"]
                     mesh.vrect(mat, e["p"], e["q"], max(o.top, y), s.top)
                     k = e["n"] * 0.03                         # solid, or one could climb on top of the lower ceiling
@@ -1039,10 +1555,10 @@ class Floor:
                 if s.base and not s.void:
                     self._band(mesh, info, i, s.base, 0.0, 0.1, 0.014, holes)
                 continue
-            if e["wall"] is not None and e["wall"].top is not None:
-                mesh.vrect(e["wall"].mat or mat, e["p"], e["q"], y, min(y + e["wall"].top, s.top))
+            if e["wall"] is not None and e["wall"].top is not None:             # measured plans: its corner may show in a higher room, up to the ceiling there
+                mesh.vrect(e["wall"].mat or mat, e["p"], e["q"], y, s.top if self.exact and not s.shaft else min(y + e["wall"].top, s.top))
             else:
-                mesh.face(mat, e["p"], e["q"], y, s.top, holes, vref=y)
+                mesh.face(mat, e["p"], e["q"], y, s.top, holes, vref=y, along=e.get("along"))
             ws = s.opts.get("wainscot")
             if ws:
                 self._band(mesh, info, i, ws[0], 0.0, ws[1], 0.02, holes)
@@ -1068,21 +1584,55 @@ class Floor:
     def _band(self, mesh, info, i, mat, y0, y1, t, holes):
         """Strip in front of a wall (baseboard, wainscot), mitred at the corners and cut at doors."""
         y, e = self.y, info[i]
-        ends = []
-        for o in (info[i - 1], info[(i + 1) % len(info)]):
-            ends.append(0.0 if o["kind"] == "open" or o["L"] < 0.02 else t * float(e["d"] @ o["n"]))
+        ends, bare, gap = [], [False, False], [0.075] * len(holes)
+        for k, o in enumerate((info[i - 1], info[(i + 1) % len(info)])):
+            if self.mitre:
+                if o["kind"] == "open":
+                    o = self._beside(e, k)
+                    bare[k] = o is None
+                ends.append(0.0 if o is None else t * float(np.clip(e["d"] @ o["n"] / max(1e-3, 1 + e["d"] @ o["d"]), -4, 4)))
+            else:
+                ends.append(0.0 if o["kind"] == "open" or o["L"] < 0.02 else t * float(e["d"] @ o["n"]))
+        if self.mitre and e["kind"] == "wall":                # right up to the trim of a door
+            gap = [0.0602 if h[4] == "door" else 0.075 for h in e["holes"]]
         x, spans = ends[0], []
-        for c0, c1 in sorted((h[0] - 0.075, h[1] + 0.075) for h in holes if h[2] < y + 0.05) + [(e["L"] + ends[1], 1e9)]:
+        for c0, c1 in sorted((h[0] - g, h[1] + g) for h, g in zip(holes, gap) if h[2] < y + 0.05) + [(e["L"] + ends[1], 1e9)]:
             if c0 - x > 0.01:
                 spans.append((x, c0))
             x = max(x, c1)
         o = e["n"] * t
         for c0, c1 in spans:
-            pi, qi = e["p"] + e["d"] * c0, e["p"] + e["d"] * c1
-            p, q = pi + o, qi + o
+            i0, i1 = c0, c1
+            if self.mitre:
+                first, last = c0 == ends[0], c1 == e["L"] + ends[1]
+                i0, i1 = 0.0 if first else c0, e["L"] if last else c1
+                for x, out, free in ((c0, False, bare[0] if first else t > 0.015), (c1, True, bare[1] if last else t > 0.015)):
+                    if free:                                  # nothing goes on here: the end of the strip
+                        k = e["p"] + e["d"] * x
+                        mesh.vrect(mat, *((k + o, k) if out else (k, k + o)), y + y0, y + y1)
+            pi, qi = e["p"] + e["d"] * i0, e["p"] + e["d"] * i1
+            p, q = e["p"] + e["d"] * c0 + o, e["p"] + e["d"] * c1 + o
             mesh.vrect(mat, p, q, y + y0, y + y1)
             mesh.quad(mat, (p[0], y + y1, p[1]), (q[0], y + y1, q[1]), (qi[0], y + y1, qi[1]), (pi[0], y + y1, pi[1]), (0, 1, 0),
-                      ((c0, 0), (c1, 0), (c1, t), (c0, t)))
+                      ((c0, 0), (c1, 0), (i1, t), (i0, t)))
+
+    def _beside(self, e, k):
+        """The wall face that begins where this one ends (k = 1) or ends where it begins (0), in a space that is open to this one: a wall end that stands
+        in the line between the two has a face in each. Only the ones that turn away, elsewhere the strips cross."""
+        at = lambda p: (round(float(p[0]) / 0.004), round(float(p[1]) / 0.004))
+        if self._faces is None:
+            self._faces = {}
+            for s in self.spaces:
+                for info in self.edges.get(id(s), ()) if s.base and not s.void else ():
+                    for o in info:
+                        if o["kind"] != "open":
+                            self._faces.setdefault((0, at(o["q"])), []).append(o)
+                            self._faces.setdefault((1, at(o["p"])), []).append(o)
+        p, sg = e["q"] if k else e["p"], 1 if k else -1
+        i, j = at(p)
+        near = [o for a in (-1, 0, 1) for b in (-1, 0, 1) for o in self._faces.get((k, (i + a, j + b)), ())
+                if o is not e and np.hypot(*((o["p"] if k else o["q"]) - p)) < 0.004 and sg * float(e["d"] @ o["n"]) > 0.02]
+        return max(near, key=lambda o: sg * float(e["d"] @ o["n"]), default=None)
 
     def _wall_parts(self):
         """Door frames, glazing, thresholds and DoorDefs."""
@@ -1111,7 +1661,8 @@ class Floor:
                 if fl:
                     mesh.flat(fl, Polygon([a - h, b - h, b + h, a + h]), y, True)
                 if o.kind == "door":
-                    B.doors.append(dict(kind=o.info or "single", position=((a + b) / 2, y), yaw=o.yaw, width=o.s1 - o.s0, height=o.y1,
+                    yaw = math.remainder(o.yaw + math.pi, 2 * math.pi) if o.turn else o.yaw        # it opens both ways, so that only the hinge changes sides
+                    B.doors.append(dict(kind=o.info or "single", position=((a + b) / 2, y), yaw=yaw, width=o.s1 - o.s0, height=o.y1,
                                         prefab=o.leaf, section=sec))
                     self._plate(mesh, w, o, w.a if fwd(o.yaw) @ w.n > 0 else w.b)
 
@@ -1254,8 +1805,12 @@ class Floor:
         if self.level <= 0 or y < B.plan.ground - 0.5:
             self._underground()
         sunk = [(s.poly, s.opts["drop"]) for s in self.spaces if s.opts.get("drop")]
-        for c, m in self.columns:
+        for c, m in self.columns + self.filled:
             y = self.y - max((d for g, d in sunk if g.intersects(c)), default=0.0)
+            if self.exact and (len(c.exterior.coords) < 10 or not 0.7 < c.area / shapely.minimum_bounding_circle(c).area):
+                for x, z, w, d, a in inside(c):
+                    C.box(x, z, y, top, w, d, a, tag_of(m))
+                continue
             if len(c.exterior.coords) > 7:                           # round: the box around it, a little smaller
                 b = c.bounds
                 C.box((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, y, top, (b[2] - b[0]) * 0.93, (b[3] - b[1]) * 0.93, 0.0, tag_of(m))

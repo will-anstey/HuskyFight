@@ -13,7 +13,7 @@ import interior_known as known
 import interior_programs as pr
 import interior_uses as uses
 
-HEROES = {"marino_center": "interior_marino", "curry_student_center": "interior_curry", "stetson_east": "interior_steast", "international_village": "interior_iv", "west_village_h": "interior_wvh", "snell_library": "interior_snell",
+HEROES = {"marino_center": "interior_marino", "curry_student_center": "interior_curry", "stetson_east": "interior_steast", "international_village": "interior_iv", "west_village_h": "interior_wvh", "west_village_f": "interior_wvf", "snell_library": "interior_snell",
           **dict.fromkeys(("columbus_garage", "renaissance_garage", "gainsborough_garage", "west_village_garage"), "interior_garage"),
           "isec": "interior_isec", "exp": "interior_exp", "blackman_auditorium": "interior_blackman", "raytheon_amphitheater": "interior_blackman",
           "cabot_center": "interior_cabot", "barletta_natatorium": "interior_cabot", "squashbusters": "interior_squash"}

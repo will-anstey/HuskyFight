@@ -131,7 +131,7 @@ def plan(B, level, scale=14, furniture=True, title=None, labels=True):
                 d.line([P(a), P(c)], fill="#ffffff", width=t + 1)
                 if o.kind == "door":
                     f = fwd(o.yaw) * (o.s1 - o.s0) * (0.5 if (o.info == "double") else 0.95)
-                    for h in ((a, c) if o.info == "double" else (a,)):
+                    for h in ((a, c) if o.info == "double" else (a,) if ((c - a) @ right(o.yaw) > 0) != o.turn else (c,)):
                         d.line([P(h), P(h + f)], fill="#c02020", width=2)
     for p in polygons(fl.outline):
         for r in (p.exterior, *p.interiors):

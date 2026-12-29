@@ -29,6 +29,7 @@ Conventions (all lengths in metres, world XZ with x east and z south, y = 0 is t
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import math
 import os
@@ -550,7 +551,7 @@ def make_plan(s, footprint=None, neighbours=()):
         if bands and bands[-1].masses == key:
             bands[-1].l1 = l
             continue
-        u = u.simplify(0.05)
+        u = u.simplify(s.get("simplify", 0.05))
         ps = [orient(p, -1.0) for p in polygons(u)]
         bands.append(Band(l, l, ps[0] if len(ps) == 1 else MultiPolygon(ps), 0, 0, masses=key))
     if len(masses) == 1:
@@ -611,6 +612,8 @@ def make_plan(s, footprint=None, neighbours=()):
     if plan.id in garages.SPEC:
         garages.openings(plan, Opening)
         plan.wells = garages.wells(plan)
+    if s.get("drawn"):                                          # a module that knows the floor plans of the building
+        importlib.import_module(s["drawn"]).openings(plan, Opening, Door)
     _windows(plan, s)
     _cores(plan, s)
     try:
@@ -919,11 +922,13 @@ def _cores(plan, s):
 
 def _roof_exits(plan, s):
     """Lets one or two stairs per roof climb out, away from the main front, and adds doors from storeys on to lower roofs."""
-    front, pins = None, s.get("terrace", ())                       # terrace: places of doors to roof terraces
+    front, pins, only = None, s.get("terrace", ()), s.get("roof_exits")       # terrace: places of doors to roof terraces; roof_exits: storey numbers of the roofs that get a way out here
     if plan.entrances:
         a, d, n, _ = plan.edge_frame(plan.entrances[0]["edge"])
         front = (a, n)
     for d in plan.decks:
+        if only is not None and d.level not in only:
+            continue
         g = d.polygon.buffer(-0.05)
         have = sum(c.roof and c.floors[-1] == d.level and g.contains(Point(c.rect[:2])) for c in plan.cores)
         cs = [c for c in plan.cores if c.kind == "stair" and not c.roof and c.floors[-1] == d.level - 1 and g.contains(c.polygon(0.1))]
@@ -1422,7 +1427,7 @@ def _fingerprint():
     """Changes when anything that plans depend on changes."""
     h = hashlib.sha1()
     here = os.path.dirname(os.path.abspath(__file__))
-    for f in ("plan.py", "campus_table.py", "matthews_plan.py", "interior_cores.py", "garages.py", "geo.py", "../../Data/osm/campus_raw.json", "../../Data/gis/heights.json",
+    for f in ("plan.py", "campus_table.py", "matthews_plan.py", "interior_cores.py", "garages.py", "wvf_plan.py", "geo.py", "../../Data/plans/west_village_f.json", "../../Data/osm/campus_raw.json", "../../Data/gis/heights.json",
               "../../docs/research/buildings_north.json", "../../docs/research/buildings_south.json"):
         p = os.path.join(here, f)
         if os.path.exists(p):

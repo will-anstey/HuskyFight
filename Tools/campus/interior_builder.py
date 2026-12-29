@@ -45,6 +45,9 @@ class Builder:
         self.meshes, self.info = {}, {}
         self.inst, self.lights, self.loot, self.doors, self.rooms = [], [], [], [], []
         self.words = []              # boxes around the lettering on walls, in world heights: nothing is hung in front of it
+        self.cut = None              # lettering from this height on is made of true shapes (interior_text.cut)
+        self.stair_grip = False      # hand rails of the stairs with ends that turn to the wall, and brackets
+        self.stair_look = None       # {storey: material}: colours of the storey numbers in the stairs, which then hang where one faces them (Stair.number)
         self.col = Collision()
         self.floors, self.closed = {}, {}
         self.lift_at, self.lift_wells, self.names = {}, {}, {}   # storeys where each lift opens, its space there; names of storeys that differ from their number
@@ -135,12 +138,26 @@ class Builder:
     def drop(self, x, z, y, kind=0, yaw=0.0, key=None):
         self.loot.append((x, y, z, yaw, kind))
 
+    def wide(self, s, h):
+        """Width of such lettering."""
+        return text.cut(s, h)[1] if self.cut and h >= self.cut and text.can(s) else text.width(s, h)
+
     def sign(self, mesh, s, c, r, y, h, mat=None, plate=False, out=None):
         """Lettering on a wall. c: plan point of the centre, r: direction of reading, y: height of the middle, h: capital height."""
         r = np.asarray(r, float)
         n = np.array([-r[1], r[0]])
-        w = text.width(s, h)
         c = np.asarray(c, float)
+        if self.cut and h >= self.cut and not plate and text.can(s):
+            from matthews_base import vpoly, vsolid
+            g, w = text.cut(s, h)
+            g, m = shapely.transform(g, lambda p: p + (-w / 2, y - h / 2)), text.SOLID.get(mat or "int_text_white", mat)
+            if h < 0.16:
+                vpoly(mesh, m, g, c, n)
+            else:
+                vsolid(mesh, m, g, c, n, -0.012, 0.006)
+            self.words.append(obb(c[0], c[1], w / 2 + 0.02, 0.10, math.atan2(r[1], r[0]), y - h / 2 - 0.03, y + h / 2 + 0.03))
+            return
+        w = text.width(s, h)
         if plate:
             hw, hh = w / 2 + 0.03, h / 2 + 0.03
             mesh.vrect("plastic_black", c - r * hw, c + r * hw, y - hh, y + hh)
@@ -148,8 +165,8 @@ class Builder:
         text.write(mesh, mat or "int_text_white", s, c - r * w / 2, r, y - h / 2, h)
         self.words.append(obb(c[0], c[1], w / 2 + 0.02, 0.10, math.atan2(r[1], r[0]), y - h / 2 - 0.03, y + h / 2 + 0.03))
 
-    def railing(self, fl, p, q, style=None, mesh=None, y=None, y1=None, key=None, collide=True):
-        """Guard rail from p to q. y is the height of the walking surface at p and y1 at q (for stairs)."""
+    def railing(self, fl, p, q, style=None, mesh=None, y=None, y1=None, key=None, collide=True, nose=0.0):
+        """Guard rail from p to q. y is the height of the walking surface at p and y1 at q (for stairs). nose: how far a wooden hand rail runs past its first post."""
         p, q = np.asarray(p, float), np.asarray(q, float)
         L = float(np.hypot(*(q - p)))
         if L < 0.15:
@@ -168,12 +185,12 @@ class Builder:
             n = max(1, round(L / 1.35))
             if style == "woodbars":                  # wooden hand rail on black bars
                 m = "metal_black"
-                mesh.beam("wood_oak", A(0, 1.045), A(L, 1.045), 0.075, 0.055)
+                mesh.beam("wood_oak", A(-nose, 1.045), A(L, 1.045), 0.075, 0.055)
             else:
                 mesh.beam(m, A(0, 1.03), A(L, 1.03), 0.055, 0.045)
             for i in range(n + 1):
                 a = A(L * i / n, 0)
-                mesh.beam(m, (a[0], a[1], a[2]), (a[0], a[1] + 1.02, a[2]), 0.04, 0.04, skip="e")
+                mesh.beam(m, (a[0], a[1], a[2]), (a[0], a[1] + (1.035 if nose else 1.02), a[2]), 0.04, 0.04, skip="e")
             if style == "glass":
                 g = np.array([-d[1], d[0]]) * 0.006
                 k = 1 if abs(y1 - y) < 1e-3 else max(1, math.ceil(L / 2.4))      # along a stair one pane after the other

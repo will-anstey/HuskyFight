@@ -142,9 +142,13 @@ BASE = dict(
     reveal=None,                 # material of the window reveals, None: the wall itself
     frame="window_frame_dark", fw=0.055, bar=0.035, proud=0.045,
     depth=0.16,                  # glass behind the wall face
-    cols=None, rows=None, pane=(0.95, 1.15),        # fixed numbers of panes, or the target size of one
+    lap=0.0,                     # how far the linings of the windows stand out in the room: measured rooms do not keep to the thickness of the wall to the millimetre
+    past=0.12,                   # how far the solid part of a wall goes on into a corner that juts into the rooms; None: until the corner is full
+    cols=None, rows=None, pane=(0.95, 1.15),        # fixed numbers of panes, or the target size of one. rows can also be the heights of the bars as shares: (0.3,)
     sash=False,                  # sliding sash with a meeting rail
-    louver=None,                 # (share of the width, material) of an air grille beside the glass
+    louver=None,                 # (share of the width, material) of an air grille beside the glass, on its left as seen from outside; with a third
+                                 # element "l" or "r" on that side, and a post stands between the two
+    flap=None,                   # (leaf, handle): what one sees of the air grille from inside is a flap of these materials, not a plain grey panel
     hopper=None,                 # (share of the height, share): two small lights below one large pane, and a solid panel in the head
     round_door=False,            # the glass over the doors ends in a round arch
     cap=0.05,                    # how far curtain wall mullions stand in front of the glass
@@ -164,6 +168,9 @@ BASE = dict(
     canopy=None,                 # (kind, depth, height over the doors, material)
     lamps=None, door=None,
     ceiling="stucco_cream",
+    groups=None,                 # {group of an opening: changes}: windows of one group that look different from the others on the same wall. Where this is
+                                 # set, even to {}, the air grilles also show in the version for 115 to 400 m
+    through=False,               # strips and glass walls go on over the joint between two bands of storeys
 )
 
 STYLES = {
@@ -217,8 +224,14 @@ STYLES = {
     "wve": dict(wall="brick_red", zones=((("level", 7, 0.0), "brick_red"), (("level", 20, 0.0), "metal_panel_silver")), frame="bld_frame_silver", cols=2, rows=1, depth=0.10,
                 sill=("concrete_smooth", 0.10, 0.03), coping=("metal_panel_silver", 0.2, 0.05), plinth=("concrete_smooth", 0.4, 0.03), canopy=("slab", 1.6, 0.5, "metal_panel_dark"),
                 bands=((("level", 2, -0.2), 0.25, 0.03, "concrete_smooth"),)),
-    "wvf": dict(wall="sandstone_buff", frame="bld_panel_grey", cols=1, rows=1, depth=0.12, louver=(0.32, "bld_louver"), sill=("bld_panel_grey", 0.20, 0.01), coping=("bld_curb_cream", 0.2, 0.05),
-                plinth=("granite_grey", 0.4, 0.03), canopy=("slab", 2.4, 0.5, "bld_panel_grey"), bands=((("level", 3, -0.2), 0.2, 0.03, "limestone"),), penthouse=(3.0, "metal_panel_silver", 0.3)),
+    # Storeys 3 to 7 follow the floor plans (wvf_plan.py): windows with the grille on the side where the plan has it, and glass walls from floor to ceiling. The
+    # string course at storey 3 and the narrow ledges are in heroes/west_village_f.py.
+    "wvf": dict(wall="sandstone_buff", frame="bld_panel_grey", cols=1, rows=1, depth=0.12, louver=(0.32, "bld_louver"), flap=("metal_white", "metal_black"), sill=("bld_panel_grey", 0.20, 0.01),
+                coping=("bld_curb_cream", 0.2, 0.05),
+                plinth=("granite_grey", 0.4, 0.03), canopy=("slab", 2.4, 0.5, "bld_panel_grey"), penthouse=(3.0, "metal_panel_silver", 0.3), spandrel="bld_panel_slate", through=True,
+                groups={"grille l": dict(louver=(0.32, "bld_louver", "l")), "grille r": dict(louver=(0.32, "bld_louver", "r")), "plain": dict(louver=None), "roof": dict(louver=None, sill=None),
+                        "curtain": dict(louver=None, sill=None, cols=None, rows=(0.29,), pane=(1.35, 9.0), fw=0.05, bar=0.045, proud=0.06)}, lap=0.005, past=None,
+                edges=(({"band": 0}, dict(groups={}, through=False, spandrel="metal_panel_dark")),)),
     "wvg": dict(wall="brick_striped", frame="bld_frame_silver", cols=2, rows=1, depth=0.10, sill=None, surround=("bld_frame_silver", 0.07, 0.02), coping=("terracotta_panel", 0.22, 0.05),
                 plinth=("concrete_smooth", 0.4, 0.03), canopy=("slab", 1.8, 0.5, "metal_panel_dark"), kit=1.0),
     "wvh": dict(edges=tuple(({"near": q}, BLADE) for q in BLADE_WALLS), wall="bld_panel_silver", frame="bld_frame_silver", fw=0.05, depth=0.08, cap=0.06, cols=1, rows=1, louver=(0.38, "bld_louver"), sill=None,

@@ -683,8 +683,8 @@ def gates(R, p, q, n=None):
             R.clear(c + d * step / 2, step - 0.2, 3.2, yaw)
 
 
-def ring_lamp(R, c, r, y, k=1.6, w=0.12, color=None, n=28):
-    """Ring of light hanging from the ceiling: glowing underside, white housing."""
+def ring_lamp(R, c, r, y, k=1.6, w=0.12, color=None, n=28, rose=0.0, wire=0.005):
+    """Ring of light hanging from the ceiling: glowing underside, white housing. rose: radius of the plate at the ceiling that its cables come from, if any. wire: half their thickness."""
     m, key = R.mesh, R.key
     t = np.linspace(0, 2 * math.pi, n + 1)
     e = np.stack([np.cos(t), np.zeros(n + 1), np.sin(t)], 1)
@@ -699,7 +699,10 @@ def ring_lamp(R, c, r, y, k=1.6, w=0.12, color=None, n=28):
     top = R.s.top
     for a in (0.5, 2.6, 4.7):
         q = (c[0] + math.cos(a) * r, c[1] + math.sin(a) * r)
-        m.tube("metal_grey", (q[0], y + 0.08, q[1]), (c[0] + math.cos(a) * 0.1, top, c[1] + math.sin(a) * 0.1), 0.005, 3)
+        m.tube("metal_grey", (q[0], y + 0.08, q[1]), (c[0] + math.cos(a) * 0.1, top, c[1] + math.sin(a) * 0.1), wire, 3 if wire < 0.006 else 5)
+    if rose:
+        m.cylinder("metal_white", c[0], c[1], top - 0.035, top, rose, 20)
+        m.disc("metal_white", c[0], top - 0.035, c[1], rose, 20, False)
     s = max(3, round(2 * math.pi * r / 1.5))
     for j in range(s):
         a = 2 * math.pi * j / s

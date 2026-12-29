@@ -148,23 +148,27 @@ class Mesh:
             a, b, c, d, uv = d, c, b, a, uv[::-1]
         self.quad(mat, a, b, c, d, n, uv)
 
-    def vrect(self, mat, p, q, y0, y1, vref=None):
-        """Upright rectangle seen with p at the left and q at the right."""
+    def vrect(self, mat, p, q, y0, y1, vref=None, along=None):
+        """Upright rectangle seen with p at the left and q at the right. `along`: direction in which the texture is measured, for a wall in
+        several pieces that are not quite in line."""
         dx, dz = q[0] - p[0], q[1] - p[1]
         L = math.hypot(dx, dz)
         if L < 1e-4 or y1 - y0 < 1e-4:
             return
         rx, rz = dx / L, dz / L
         u0 = p[0] * rx + p[1] * rz
+        u1 = u0 + L
+        if along is not None:
+            u0, u1 = p[0] * along[0] + p[1] * along[1], q[0] * along[0] + q[1] * along[1]
         v = y0 if vref is None else vref
         self.quad(mat, (p[0], y0, p[1]), (q[0], y0, q[1]), (q[0], y1, q[1]), (p[0], y1, p[1]), (-rz, 0, rx),
-                  ((u0, v - y0), (u0 + L, v - y0), (u0 + L, v - y1), (u0, v - y1)))
+                  ((u0, v - y0), (u1, v - y0), (u1, v - y1), (u0, v - y1)))
 
     def tris(self, mat, pos, nrm, uv, idx):
         self.t[mat].append((np.asarray(pos, float), np.asarray(nrm, float), np.asarray(uv, float), np.asarray(idx, np.int64)))
 
-    def flat(self, mat, g, y, up=True):
-        """Horizontal polygon."""
+    def flat(self, mat, g, y, up=True, turn=None):
+        """Horizontal polygon. turn: by so much its texture is turned, for a room that does not lie along the axes of its building."""
         t = triangulate(g)
         if not len(t):
             return
@@ -174,9 +178,10 @@ class Mesh:
         if up:
             idx = idx[:, ::-1]
         n = np.tile([0, 1.0 if up else -1.0, 0], (len(u), 1))
-        self.tris(mat, np.stack([u[:, 0], np.full(len(u), y), u[:, 1]], 1), n, u, idx)
+        uv = u if not turn else u @ np.array([[math.cos(turn), -math.sin(turn)], [math.sin(turn), math.cos(turn)]])
+        self.tris(mat, np.stack([u[:, 0], np.full(len(u), y), u[:, 1]], 1), n, uv, idx)
 
-    def face(self, mat, p, q, y0, y1, holes=(), vref=None):
+    def face(self, mat, p, q, y0, y1, holes=(), vref=None, along=None):
         """Upright wall from p (left) to q (right) with rectangular holes (s0, s1, y0, y1), s in metres from p. No T-junctions."""
         L = math.hypot(q[0] - p[0], q[1] - p[1])
         if L < 4e-4 or y1 - y0 < 1e-3:                           # corners are rounded to a millimetre: an edge as short as that still closes a gap
@@ -192,25 +197,26 @@ class Mesh:
                         continue
                 hs.append((a, b, c, d))
         if not hs:
-            self.vrect(mat, p, q, y0, y1, vref)
+            self.vrect(mat, p, q, y0, y1, vref, along)
             return
         rx, rz = (q[0] - p[0]) / L, (q[1] - p[1]) / L
         at = lambda s: (p[0] + rx * s, p[1] + rz * s)
         for a, b, c, d in hs:
-            self.vrect(mat, at(a), at(b), y0, c, vref)
-            self.vrect(mat, at(a), at(b), d, y1, vref)
+            self.vrect(mat, at(a), at(b), y0, c, vref, along)
+            self.vrect(mat, at(a), at(b), d, y1, vref, along)
         prev, chain = 0.0, [y0, y1]
         for a, b, c, d in hs + [(L, L, y0, y1)]:
             here = sorted({y0, c, d, y1})
             if a - prev > 1e-3:
-                self._strip(mat, at(prev), chain, at(a), here, (rx, rz), vref)
+                self._strip(mat, at(prev), chain, at(a), here, (rx, rz), vref, along)
             prev, chain = b, here
 
-    def _strip(self, mat, p, ly, q, ry, r, vref):
+    def _strip(self, mat, p, ly, q, ry, r, vref, along=None):
         if len(ly) == 2 and len(ry) == 2:
-            self.vrect(mat, p, q, ly[0], ly[1], vref)
+            self.vrect(mat, p, q, ly[0], ly[1], vref, along)
             return
-        u0, u1 = p[0] * r[0] + p[1] * r[1], q[0] * r[0] + q[1] * r[1]
+        t = r if along is None else along
+        u0, u1 = p[0] * t[0] + p[1] * t[1], q[0] * t[0] + q[1] * t[1]
         pos = [(p[0], y, p[1]) for y in ly] + [(q[0], y, q[1]) for y in ry]
         uv = [(u0, vref - y) for y in ly] + [(u1, vref - y) for y in ry]
         n, i, j, idx = len(ly), 0, 0, []

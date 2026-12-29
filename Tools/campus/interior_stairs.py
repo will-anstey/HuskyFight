@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 import shapely
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from interior_geom import TAG, clean, fwd, multi, polygons, right
 
@@ -137,7 +137,14 @@ class Stair:
                 B.railing(None, sh.P(a, b0), sh.P(a, b1), s, m, y=yb + hgt * 0.6, y1=yb + rise + hgt * 0.4)
                 aw = -w + 0.07 if up else w - 0.07
                 p, q = sh.P(aw, b0), sh.P(aw, b1)
-                m.tube(metal, (p[0], yb + hgt + 0.9, p[1]), (q[0], yb + rise + 0.9, q[1]), 0.02, 5)
+                m.tube(metal, (p[0], yb + hgt + 0.9, p[1]), (q[0], yb + rise + 0.9, q[1]), 0.02, 5, B.stair_grip)
+                if B.stair_grip:                              # both ends turn to the wall, brackets between them where there is no window behind
+                    glass = [(LineString([u, v]), fl.y + lo, fl.y + hi) for fl in B.floors.values() for u, v, lo, hi, _ in fl.windows]
+                    for t in np.linspace(0, 1, max(2, round(run / 1.1)) + 1):
+                        c, h, end = p + (q - p) * t, yb + hgt + 0.9 + (rise - hgt) * t, t in (0, 1)
+                        g = c + sh.r * (-0.07 if up else 0.07)
+                        if end or not any(lo < h < hi and ln.distance(Point(g)) < 0.1 for ln, lo, hi in glass):
+                            m.tube(metal, (c[0], h, c[1]), (g[0], h, g[1]), 0.02 if end else 0.008, 5, end)
             # lamps under the landings
             zl = [(sh.P(0, sh.d - far / 2), min(y0 + rise * 2 * k + rise if k == 1 else y1, y1 + 9) - 0.25)]
             c = sh.P(0, near * 0.55)
@@ -165,10 +172,27 @@ class Stair:
         B.light(c[0], y - 0.08, c[1], key, k, 8.0, size=(1.4, 0.12), yaw=self.sh.yaw)
 
     def number(self, m, lv, y):
-        sh = self.sh
+        sh, B = self.sh, self.B
         side = sh.P(sh.w / 2 - 0.006, self.near * 0.5)
         text = "B" if lv == 0 else "R" if self.core.roof and y > self.levels[-1][1] - 0.01 else str(lv)
-        self.B.sign(m, text, side, sh.f * -1, y + 1.75, 0.42, "int_text_accent")
+        at = self.faced(lv) if B.stair_look is not None else None
+        if at is None:
+            B.sign(m, text, side, sh.f * -1, y + 1.75, 0.42, "int_text_accent")
+            return
+        B.sign(m, text, *at, y + 1.8, 0.42, B.stair_look.get(lv, "int_text_accent"))
+        B.sign(m, "STAIR " + B.stair_name(self.core), *at, y + 1.45, 0.1, "int_text_dark")
+
+    def faced(self, lv, need=0.5):
+        """(point, direction of reading) in the middle of the widest free piece of the wall that one faces when coming up, or None."""
+        from interior_room import Room
+        fl, sh = self.B.floors.get(lv), self.sh
+        s = next((s for s in fl.spaces if s.opts.get("stair") is self), None) if fl else None
+        if s is None:
+            return None
+        R = Room(fl, s)
+        near = [e for e in R.E if e.d @ sh.r < -0.95 and max((p - sh.c) @ sh.f for p in (e.p, e.q)) < 0.15 - sh.d / 2]
+        e, a, b = max(R.spots(need, 1.3, 2.1, 0.1, near), key=lambda x: x[2] - x[1], default=(None, 0, 0))
+        return (e.at((a + b) / 2, 0.004), e.d) if e else None
 
     def up(self, m, mat, a0, a1, b0, b1, y):
         q = [self.sh.P(a, b) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
@@ -342,7 +366,7 @@ def _front(fl, s, sh):
     ends = sorted(((float((x - p) @ k.d), i, j) for j, w in enumerate(row) for i, x in enumerate((w.p, w.q))))
     (_, i0, j0), (_, i1, j1) = ends[0], ends[-1]
     new = type(k)((row[j0].p, row[j0].q)[i0], (row[j1].p, row[j1].q)[i1], k.a, k.b, max(w.t for w in row), k.style)
-    new.ext = [row[j0].ext[i0], row[j1].ext[i1]]
+    new.ext, new.cut = [row[j0].ext[i0], row[j1].ext[i1]], [row[j0].cut[i0], row[j1].cut[i1]]
     fl.walls = [new if w is k else w for w in fl.walls if w is k or not any(w is v for v in row)]
     return new, float((p - new.p) @ new.d)
 

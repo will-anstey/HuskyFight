@@ -776,12 +776,15 @@ def finish_storey(B, fl, stairs):
     for st in stairs:
         st.space(fl)
     lifts(B, fl, [c for c in B.cores if c.kind == "elevator"])
-    fl.fill_gaps("storage", 0.3)
-    fl.merge_slivers()
-    fl.trim_spikes()
-    fl.widen()
-    if fl.widened:
-        fl.trim_spikes()                                        # what a cut corner leaves beside it goes with it
+    if fl.exact:
+        fl.close_gaps()
+    else:
+        fl.fill_gaps("storage", 0.3)
+        fl.merge_slivers()
+        fl.trim_spikes()
+        fl.widen()
+        if fl.widened:
+            fl.trim_spikes()                                    # what a cut corner leaves beside it goes with it
     lift_landings(B, fl)
     if not fl.drawn:
         join_blind(fl)

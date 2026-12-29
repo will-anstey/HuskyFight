@@ -39,7 +39,7 @@ CLEAR, NEAR, MID, FAR = 55.0, 115.0, 400.0, 1e9          # ends of the levels of
 DEEP = 150.0                                             # so far one looks into the open decks of a garage
 BELOW = 1.0                                              # walls reach this far under the ground
 PANE_W, PANE_H = 2.6, 3.2                                # one piece of glass that breaks as a whole
-WALL, GLASS, DOOR, LINK, SPAN, MULL, PANEL = range(7)
+WALL, GLASS, DOOR, LINK, SPAN, MULL, PANEL, SKIN = range(8)         # SKIN: only in the distant versions, a material by its name
 
 
 def tag_of(mat):
@@ -148,7 +148,7 @@ class Builder:
     def __init__(self, plan):
         self.p = p = plan
         self.st = styles.style_of(plan)
-        self._styled = {}
+        self._styled, self._grouped = {}, {}
         self.part = Part()
         self.col = self.part.col
         self.rnd = random.Random(zlib.crc32(plan.id.encode()))
@@ -165,7 +165,7 @@ class Builder:
         for i, e in enumerate(p.edges):
             self.fr.add(e[:2], e[2:], self.u0[i], *self.smooth[i])
         self._rooflines()
-        self.windows, self.wstyles = [], []
+        self.windows, self.wstyles, self.joined = [], [], {}
         self.holes = {i: [] for i in range(len(p.edges))}
         self.skip = set()                       # edges that a hero module builds by itself
         self.pillars = []                       # round columns in front of the walls: (x, z, radius)
@@ -328,6 +328,16 @@ class Builder:
             self._styled[hit] = st
         return self._styled[hit]
 
+    def grouped(self, st, o):
+        """Style of one opening: that of its wall with the changes of the key "groups" {group of openings: changes}."""
+        new = (st.get("groups") or {}).get(o.group) if o is not None else None
+        if not new:
+            return st
+        k = (id(st), o.group)
+        if k not in self._grouped:
+            self._grouped[k] = (st, {**st, **new})                                  # the first one only so that its id stays taken
+        return self._grouped[k][1]
+
     def facades(self, edges=None, st=None):
         for i in range(len(self.p.edges)) if edges is None else edges:
             if i not in self.skip:
@@ -368,7 +378,7 @@ class Builder:
                         else:
                             ok = q[0] - 0.08 <= o.x0 and o.x1 <= q[1] + 0.08 and any(w.group == "curtain" for w in self.by_edge.get((i, l - 1), []))
                         if ok and 0.02 < fl.y + o.sill - q[3] < 3.0:
-                            sp.append((o.x0, o.x1, q[3], fl.y + o.sill, SPAN, None))
+                            sp.append((o.x0, o.x1, q[3], fl.y + o.sill, SPAN, o))
                             break
                 for a, b in zip(sp, sp[1:]):
                     if 0.005 < b[0] - a[1] < 0.2:
@@ -377,26 +387,32 @@ class Builder:
             out[l] = r
         if self.st.get("infill"):
             self._bay_doors(i, levels, out)
-        if self.st.get("through"):
+        if self.styled(i).get("through"):
             self._through(i, levels, out)
         return out, runs
 
     def _through(self, i, levels, fills):
         """Window strips that go on over the joint between two bands of storeys, where the outline of the building changes: the panel between
         the windows, half of it on each side of the joint."""
-        p, n = self.p, self.p.edge_info[i].band
+        p, n, st = self.p, self.p.edge_info[i].band, self.styled(i)
         for l, k, b in ((levels[-1], levels[-1] + 1, n + 1), (levels[0], levels[0] - 1, n - 1)):
             if not 0 <= b < len(p.bands):
                 continue
+            own = []                                                                 # panels of glass with a style of its own
             for j in p.bands[b].edges:
                 q = P._collinear(p.edges[j], p.edges[i]) if k > l else P._collinear(p.edges[i], p.edges[j])
-                if q is None:
+                if q is None or not self.styled(j).get("through"):
                     continue
-                there = [o.x0 + (q if k > l else -q) for o in self.by_edge.get((j, k), []) if o.kind == "window" and o.group in ("strip", "curtain")]
+                there = [(o.x0 + (q if k > l else -q), o.x1 + (q if k > l else -q), o.group) for o in self.by_edge.get((j, k), []) if o.kind == "window" and o.group in ("strip", "curtain")]
                 for o in self.by_edge.get((i, l), []):
-                    if o.kind == "window" and o.group in ("strip", "curtain", "transom") and any(abs(x - o.x0) < 0.06 for x in there):
-                        y = self.floor[l].y
-                        fills[l].append((o.x0, o.x1, *((y + o.head, p.bands[n].y1) if k > l else (p.bands[n].y0, y + o.sill)), SPAN, None))
+                    y = self.floor[l].y
+                    ys = (y + o.head, p.bands[n].y1) if k > l else (p.bands[n].y0, y + o.sill)
+                    if self.grouped(st, o) is not st:                                # just as wide as the glass on both sides of the joint
+                        own += [(o.x0 if x0 < o.x0 + 0.08 else x0, o.x1 if x1 > o.x1 - 0.08 else x1, *ys, SPAN, o) for x0, x1, m in there if m == o.group and min(x1, o.x1) - max(x0, o.x0) > 0.3]
+                    elif o.kind == "window" and o.group in ("strip", "curtain", "transom") and any(abs(x[0] - o.x0) < 0.06 for x in there):
+                        fills[l].append((o.x0, o.x1, *ys, SPAN, o))
+            own.sort(key=lambda f: f[0])
+            fills[l] += own + [(a[1], c[0], a[2], a[3], MULL, None) for a, c in zip(own, own[1:]) if 0.005 < c[0] - a[1] < 0.2]
 
     def _bay_doors(self, i, levels, fills):
         """Doors that stand in a window strip: metal panels fill the bay round them up to the strip above."""
@@ -473,18 +489,21 @@ class Builder:
             for f in fills[l]:
                 if f[4] == GLASS and st.get("open"):
                     continue
+                gs = self.grouped(st, f[5])
                 if f[4] == GLASS:
-                    self._window(i, l, f, g, sid, st, not any(q[4] in (SPAN, PANEL, MULL) and abs(q[3] - f[2]) < 0.02 and q[0] < f[1] - 0.1 and q[1] > f[0] + 0.1 for q in fills[l]))
+                    self._window(i, l, f, g, sid if gs is st else self._sid(gs), gs, not any(q[4] in (SPAN, PANEL, MULL) and abs(q[3] - f[2]) < 0.02 and q[0] < f[1] - 0.1 and q[1] > f[0] + 0.1 for q in fills[l]))
                 elif f[4] == SPAN:
-                    u, v, w, h = self._behind_frames(fills, l, f, st["fw"] - 0.003)
-                    self.faces.add(full, self._spandrel(st, i, l), i, FRONT, u, v, w, h, g - 0.015, occ=205)
-                    if st["frame"] and st["proud"] > 0.02:                # the edges of the frames that stand in front of it
+                    u, v, w, h = self._behind_frames(fills, l, f, gs["fw"] - 0.003)
+                    self.faces.add(full, self._spandrel(gs, i, l), i, FRONT, u, v, w, h, g - 0.015, occ=205)
+                    if gs["frame"] and gs["proud"] > 0.02:                # the edges of the frames that stand in front of it
                         if h > f[3]:
-                            self.faces.add(full, st["frame"], i, DOWN, f[0], f[1], f[3], f[3], g - st["proud"], g - 0.015, occ=170)
+                            self.faces.add(full, gs["frame"], i, DOWN, f[0], f[1], f[3], f[3], g - gs["proud"], g - 0.015, occ=170)
                         if w < f[2]:
-                            self.faces.add(full, st["frame"], i, UP, f[0], f[1], f[2], f[2], g - st["proud"], g - 0.015, occ=210)
+                            self.faces.add(full, gs["frame"], i, UP, f[0], f[1], f[2], f[2], g - gs["proud"], g - 0.015, occ=210)
                     if l > 1 and not self.floor[l - 1].enterable:         # closed windows are one sheet: the joint between it and the panel
-                        self.faces.add(full, st["frame"] or self._spandrel(st, i, l), i, DOWN, f[0], f[1], f[2], f[2], g - 0.015, g, occ=170)
+                        self.faces.add(full, gs["frame"] or self._spandrel(gs, i, l), i, DOWN, f[0], f[1], f[2], f[2], g - 0.015, g, occ=170)
+                    if gs is not st and gs["frame"]:
+                        self._mullions(full, i, f, gs, g)
                 elif f[4] == PANEL:
                     self.faces.add(full, st["infill"], i, FRONT, f[0], f[1], f[2], f[3], g - 0.06, occ=190)
                     if f[1] - f[0] > 1.0:
@@ -515,6 +534,14 @@ class Builder:
 
     def _spandrel(self, st, i, l):
         return st["spandrel"]
+
+    def _mullions(self, key, i, f, st, g):
+        """The uprights of a glass wall go on over the panel f between two storeys."""
+        o, fw, bar = f[5], st["fw"], st["bar"]
+        a, b, c = o.x0 + fw, o.x1 - fw, self._panes(o, o.x1 - o.x0, o.head - o.sill, st)[0]
+        for u, v, s in [(o.x0, a, 0.0), (b, o.x1, 0.0)] + [(a + (b - a) * k / c - bar / 2, a + (b - a) * k / c + bar / 2, 0.008) for k in range(1, c)]:
+            if u > f[0] - 0.01 and v < f[1] + 0.01:
+                self.faces.box(key, st["frame"], i, u, v, f[2], f[3], g - st["proud"] + s, g - 0.015, sides="flr", occ=215)
 
     def _sid(self, st):
         for k, s in enumerate(self.wstyles):
@@ -568,7 +595,7 @@ class Builder:
                 q = []
                 for k in range(0, len(rn), every):
                     g = rn[k:k + every]
-                    if len({(round(r[2], 1), round(r[3], 1)) for r in g}) > 1 or g[-1][1] - g[0][0] > 16:
+                    if len({(round(r[2], 1), round(r[3], 1)) for r in g}) > 1 or g[-1][1] - g[0][0] > 16 or st.get("groups") and any(r[4] == "curtain" for r in g):
                         q += g
                         continue
                     w, m = sum(r[1] - r[0] for r in g), (g[0][0] + g[-1][1]) / 2
@@ -577,7 +604,7 @@ class Builder:
             rects += [(r[0], r[1], r[2], r[3], GLASS, l) for r in rn]
             for r in rn:                                             # panels between storeys
                 for f in fills:
-                    if f[4] == SPAN and abs(f[2] - r[3]) < 0.02 and f[0] > r[0] - 0.3 and f[1] < r[1] + 0.3:
+                    if f[4] == SPAN and abs(f[2] - r[3]) < 0.02 and f[0] > r[0] - 0.3 and f[1] < r[1] + 0.3 and self.grouped(st, f[5]) is st:
                         rects.append((r[0], r[1], f[2], f[3], SPAN, l))
                         break
         for f in fills:
@@ -587,6 +614,13 @@ class Builder:
                 rects.append((f[0], f[1], f[2], f[3], PANEL, 0))
             elif f[4] == LINK and f[5].group in ("gate", "way"):                         # driveways of the garages
                 rects.append((f[0], f[1], f[2], f[3], GLASS, f[5].floor))
+            gs = self.grouped(st, f[5])
+            if gs is not st and f[4] == SPAN:
+                rects.append((*f[:4], SKIN, self._spandrel(gs, i, 1)))
+            elif f[4] == GLASS and every == 1 and st.get("groups") is not None and gs["louver"] and f[5] is not None and f[5].kind == "window":
+                w = (f[1] - f[0]) * gs["louver"][0]
+                a = f[1] - w if gs["louver"][2:] == ("r",) else f[0]
+                rects.append((a, a + w, f[2], f[3], SKIN, gs["louver"][1]))
         xs, ys, kind, ref, rs = self._grid(rects, y0, y1, ln, [h for h in heights if y0 < h < y1])
         rowmat = [self.skin((a + c) / 2, st) for a, c in zip(ys, ys[1:])]
         mats = []
@@ -594,7 +628,7 @@ class Builder:
             row = []
             for c in range(len(xs) - 1):
                 k = kind[r, c]
-                row.append(rowmat[r] if k == WALL else self._spandrel(st, i, 1) if k == SPAN else st["infill"] if k == PANEL else self._pane(i, rs[ref[r, c]][5], xs[c], st))
+                row.append(rowmat[r] if k == WALL else self._spandrel(st, i, 1) if k == SPAN else st["infill"] if k == PANEL else rs[ref[r, c]][5] if k == SKIN else self._pane(i, rs[ref[r, c]][5], xs[c], st))
             mats.append(row)
         wall_grid(self.section(key[0]).group(key[1]), self.fr, i, xs, ys, mats, self.p.ground)
 
@@ -620,26 +654,29 @@ class Builder:
             thin[:] = False
         solid = ~open_ & ~thin
         ln = xs[-1]
+
+        def past(t):
+            """How far this wall goes on into the corner where the next one turns towards the street (t: tangent of half the turn)."""
+            k = self.st["past"]
+            return 0.0 if t > -0.05 else k if k is not None else W * min(-t, (1 + t * t) / (-2 * t))
+
         for c0, c1, r0, r1 in cover(solid):
             m = tag_of(rowmat[min(len(rowmat) - 1, (r0 + r1) // 2)])
             x0, x1 = xs[c0], xs[c1]
-            if x0 == 0 and self.turn[i] < -0.05:
-                x0 -= 0.12
-            if x1 == ln and self.turn[self.next[i]] < -0.05:
-                x1 += 0.12
+            x0 -= past(self.turn[i]) if x0 == 0 else 0.0
+            x1 += past(self.turn[self.next[i]]) if x1 == ln else 0.0
             self.col.frame_box(self.fr, i, x0, x1, ys[r0], ys[r1], 0.0, W, m)
         for c0, c1, r0, r1 in cover(thin) if thin.any() else []:
             self.col.frame_box(self.fr, i, xs[c0], xs[c1], ys[r0], ys[r1], g - 0.03, g + 0.04, "glass" if clear[r0:r1, c0:c1].any() else "metal")
 
     # ------------------------------------------------ windows
 
-    def _window(self, i, l, f, g, sid, st, sill=True):
-        x0, x1, y0, y1, _, o = f
-        fl = self.floor[l]
-        lite = o is None or not fl.enterable
-        w, h = x1 - x0, y1 - y0
+    @staticmethod
+    def _panes(o, w, h, st):
+        """Columns and rows of panes. A plan that knows better says so with `cols` on its opening."""
         c = st["cols"] if st["cols"] is not None else max(1, round(w / st["pane"][0]))
         r = st["rows"] if st["rows"] is not None else max(1, round(h / st["pane"][1]))
+        r = len(r) + 1 if isinstance(r, tuple) else r
         if o is None:
             c, r = 2, 1
         elif o.group == "transom":
@@ -648,6 +685,16 @@ class Builder:
             c = 1
         elif w > 2.2 and st["cols"] in (1, 2):
             c = max(c, round(w / 1.2))
+        return getattr(o, "cols", 0) or c, r
+
+    def _window(self, i, l, f, g, sid, st, sill=True):
+        x0, x1, y0, y1, _, o = f
+        fl = self.floor[l]
+        lite = o is None or not fl.enterable
+        w, h = x1 - x0, y1 - y0
+        c, r = self._panes(o, w, h, st)
+        if getattr(o, "joined", ""):
+            self.joined[len(self.windows)] = o.joined
         arch = st["arch"] if o is not None and o.group in ("punched", "arch") and w > 0.8 else min(w / 2, h) if st["round_door"] and o is not None and o.group == "transom" else 0.0
         self.windows.append((i, l, x0, x1, y0, y1, g, c, r, lite, arch, sid, zlib.crc32(f"{i} {l} {round(x0 * 3)}".encode()) & 0xffffff, sill))
 
@@ -678,13 +725,23 @@ class Builder:
             fw, bar, m = st["fw"], st["bar"], st["frame"]
             f = g - st["proud"]
             X0, X1, Y0, Y1 = x0 + fw, x1 - fw, y0 + fw, y1 - fw
+
+            def ends(d):
+                """Where the windows end at a depth: glass that goes on round a slight bend is cut on its half angle, or one looks through the post there."""
+                q = np.stack([x0, x1])
+                for n, k in enumerate(idx):
+                    for s, z in enumerate("ab") if k in self.joined else ():
+                        if z in self.joined[k]:
+                            q[s, n] = self.ext(int(e[n]), x0[n], x1[n], float(np.broadcast_to(d, len(idx))[n]))[s]
+                return q
             if st.get("surround"):
                 sm, sw, sp = st["surround"]
                 F.box(key, sm, e, x0 - sw, x0, y0 - sw, y1 + sw, -sp, 0.0, sides="fl" if lite else "flr")
                 F.box(key, sm, e, x1, x1 + sw, y0 - sw, y1 + sw, -sp, 0.0, sides="fr" if lite else "flr")
                 F.box(key, sm, e, x0, x1, y1, y1 + sw, -sp, 0.0, sides="fu" if lite else "fud")
                 F.box(key, sm, e, x0, x1, y0 - sw, y0, -sp, 0.0, sides="fud")
-            for a, b, q0, q1 in ((x0, X0, y0, y1), (X1, x1, y0, y1), (X0, X1, y0, Y0), (X0, X1, Y1, y1)):
+            xa, xb = ends(f)
+            for a, b, q0, q1 in ((xa, X0, y0, y1), (X1, xb, y0, y1), (X0, X1, y0, Y0), (X0, X1, Y1, y1)):
                 F.add(key, m, e, FRONT, a, b, q0, q1, f, occ=215)
             if not lite:
                 F.add(key, m, e, RIGHT, X0, X0, Y0, Y1, f, g, occ=190)
@@ -692,15 +749,25 @@ class Builder:
                 F.add(key, m, e, UP, X0, X1, Y0, Y0, f, g, occ=210)
                 F.add(key, m, e, DOWN, X0, X1, Y1, Y1, f, g, occ=170)
             # an air grille beside the sash
-            G0 = X0
+            G0, G1, side = X0, X1, ""                                   # the glass
             if st["louver"]:
-                share, lm = st["louver"]
-                G0 = X0 + (X1 - X0) * share
-                F.add(key, lm, e, FRONT, X0, G0, Y0, Y1, f + 0.012, occ=200)
+                share, lm = st["louver"][:2]
+                side = "".join(st["louver"][2:])
+                if side == "r":
+                    G1 = X1 - (X1 - X0) * share
+                else:
+                    G0 = X0 + (X1 - X0) * share
+                L0, L1 = (G1 + bar, X1) if side == "r" else (X0, G0 - bar if side else G0)      # the grille
+                F.add(key, lm, e, FRONT, L0, L1, Y0, Y1, f + 0.012, occ=200)
                 n = 1 if lite else 5
                 for k in range(n if not lite else 0):
                     yy = Y0 + (Y1 - Y0) * (k + 0.5) / n
-                    F.box(key, lm, e, X0, G0, yy - 0.012, yy + 0.012, f - 0.008, f + 0.012, sides="fu")
+                    F.box(key, lm, e, L0, L1, yy - 0.012, yy + 0.012, f - 0.008, f + 0.012, sides="fu")
+                if side:                                                # a post between the two; the grille stays when the glass breaks
+                    p0, p1 = (G1, L0) if side == "r" else (L1, G0)
+                    F.box(key, m, e, p0, p1, Y0, Y1, f, g, sides="f" if lite else "flr", occ=215)
+                    for k in range(0 if lite else len(e)):
+                        self.col.frame_box(self.fr, int(e[k]), min(L0[k], p0[k]), max(L1[k], p1[k]), y0[k], y1[k], f[k], g[k] + 0.045, "metal")
             inner = [((("in", int(v)), "in"), lv == v) for v in np.unique(lv)] if not lite else []
             YT = Y1                                                     # top of the glass
             if st["hopper"]:
@@ -729,7 +796,7 @@ class Builder:
             # bars
             for k in range(1, int(c.max())):
                 q = c > k
-                x = G0[q] + (X1 - G0)[q] * k / c[q]
+                x = G0[q] + (G1 - G0)[q] * k / c[q]
                 if lite:
                     F.add(key, m, e[q], FRONT, x - bar / 2, x + bar / 2, Y0[q], Y1[q], f[q] + 0.01)
                 else:
@@ -737,25 +804,26 @@ class Builder:
                 for ik, im in inner:
                     s = q & im
                     if s.any():
-                        x = G0[s] + (X1 - G0)[s] * k / c[s]
+                        x = G0[s] + (G1 - G0)[s] * k / c[s]
                         F.add(ik, m, e[s], BACK, x - bar / 2, x + bar / 2, Y0[s], Y1[s], g[s] + 0.03)
                         F.add(ik, m, e[s], LEFT, x - bar / 2, x - bar / 2, Y0[s], Y1[s], g[s], g[s] + 0.03, occ=190)
                         F.add(ik, m, e[s], RIGHT, x + bar / 2, x + bar / 2, Y0[s], Y1[s], g[s], g[s] + 0.03, occ=190)
+            cut = st["rows"] if isinstance(st["rows"], tuple) else None
             for k in range(1, int(r.max())):
                 q = r > k
-                y = Y0[q] + (Y1 - Y0)[q] * k / r[q]
+                y = Y0[q] + (Y1 - Y0)[q] * k / r[q] if cut is None else Y0[q] + (Y1 - Y0)[q] * cut[k - 1]
                 t = bar * 1.6 if st["sash"] and k == int(r.max()) // 2 else bar
                 if lite:
-                    F.add(key, m, e[q], FRONT, G0[q], X1[q], y - t / 2, y + t / 2, f[q] + 0.01)
+                    F.add(key, m, e[q], FRONT, G0[q], G1[q], y - t / 2, y + t / 2, f[q] + 0.01)
                 else:
-                    F.box(key, m, e[q], G0[q], X1[q], y - t / 2, y + t / 2, f[q] + 0.012, g[q], sides="fud", occ=215)
+                    F.box(key, m, e[q], G0[q], G1[q], y - t / 2, y + t / 2, f[q] + 0.012, g[q], sides="fud", occ=215)
                 for ik, im in inner:
                     s = q & im
                     if s.any():
-                        y = Y0[s] + (Y1 - Y0)[s] * k / r[s]
-                        F.add(ik, m, e[s], BACK, G0[s], X1[s], y - t / 2, y + t / 2, g[s] + 0.03)
-                        F.add(ik, m, e[s], DOWN, G0[s], X1[s], y - t / 2, y - t / 2, g[s], g[s] + 0.03, occ=170)
-                        F.add(ik, m, e[s], UP, G0[s], X1[s], y + t / 2, y + t / 2, g[s], g[s] + 0.03, occ=210)
+                        y = Y0[s] + (Y1 - Y0)[s] * k / r[s] if cut is None else Y0[s] + (Y1 - Y0)[s] * cut[k - 1]
+                        F.add(ik, m, e[s], BACK, G0[s], G1[s], y - t / 2, y + t / 2, g[s] + 0.03)
+                        F.add(ik, m, e[s], DOWN, G0[s], G1[s], y - t / 2, y - t / 2, g[s], g[s] + 0.03, occ=170)
+                        F.add(ik, m, e[s], UP, G0[s], G1[s], y + t / 2, y + t / 2, g[s], g[s] + 0.03, occ=210)
             # glass
             if lite:
                 pick = h.astype(int) % len(st["closed"])
@@ -764,24 +832,38 @@ class Builder:
                     if q.any():
                         F.add(key, cm, e[q], FRONT, x0[q], x1[q], y0[q], y1[q], g[q])      # behind the frame too: it has no sides here
             else:
-                self._glass(cell, st, e, G0, X1, Y0, YT, g, c, r, h, inner)
+                self._glass(cell, st, e, G0, G1, Y0, YT, g, c, r, h, inner)
+                deep = W + st["lap"]                                    # so far the linings reach
+                (ua, ub), (wa, wb) = ends(g + 0.045), ends(deep)
                 for ik, s in inner:
                     ee, a0, a1, b0, b1, gg = e[s], x0[s], x1[s], y0[s], y1[s], g[s]
                     d = gg + 0.045
-                    for u, v, q0, q1 in ((a0, X0[s], b0, b1), (X1[s], a1, b0, b1), (X0[s], X1[s], b0, Y0[s]), (X0[s], X1[s], Y1[s], b1)):
+                    for u, v, q0, q1 in ((ua[s], X0[s], b0, b1), (X1[s], ub[s], b0, b1), (X0[s], X1[s], b0, Y0[s]), (X0[s], X1[s], Y1[s], b1)):
                         F.add(ik, m, ee, BACK, u, v, q0, q1, d)
                     F.add(ik, m, ee, RIGHT, X0[s], X0[s], Y0[s], Y1[s], gg, d, occ=190)             # up to the glass, or one looks past the frame into the wall
                     F.add(ik, m, ee, LEFT, X1[s], X1[s], Y0[s], Y1[s], gg, d, occ=190)
                     F.add(ik, m, ee, UP, X0[s], X1[s], Y0[s], Y0[s], gg, d, occ=210)
                     F.add(ik, m, ee, DOWN, X0[s], X1[s], Y1[s], Y1[s], gg, d, occ=170)
                     if st["louver"]:
-                        F.add(ik, "bld_panel_grey", ee, BACK, X0[s], G0[s], Y0[s], Y1[s], d - 0.01)
-                        F.add(ik, "bld_panel_grey", ee, RIGHT, G0[s], G0[s], Y0[s], Y1[s], gg, d - 0.01, occ=190)
+                        flap = st["flap"]
+                        F.add(ik, flap[0] if flap else "bld_panel_grey", ee, BACK, L0[s], L1[s], Y0[s], Y1[s], d - 0.01)
+                        if flap:                                            # a leaf that lets in air through the grille, its handle on the side of the glass
+                            u, v, yh = L0[s] + 0.028, L1[s] - 0.028, (Y0[s] + Y1[s]) / 2 - 0.15
+                            F.box(ik, flap[0], ee, u, v, Y0[s] + 0.028, Y1[s] - 0.028, d - 0.01, d + 0.014, sides="blrud")
+                            u = v - 0.055 if side == "l" else u + 0.03
+                            F.box(ik, flap[1], ee, u, u + 0.025, yh, yh + 0.14, d + 0.014, d + 0.042, sides="blrud")
+                        if side:
+                            F.add(ik, m, ee, BACK, p0[s], p1[s], Y0[s], Y1[s], d)
+                            F.add(ik, m, ee, RIGHT, p1[s], p1[s], Y0[s], Y1[s], gg if side == "l" else d - 0.01, d, occ=190)
+                            F.add(ik, m, ee, LEFT, p0[s], p0[s], Y0[s], Y1[s], gg if side == "r" else d - 0.01, d, occ=190)
+                        else:
+                            F.add(ik, "bld_panel_grey", ee, RIGHT, G0[s], G0[s], Y0[s], Y1[s], gg, d - 0.01, occ=190)
                     rv = st.get("inside", "drywall_white")
-                    F.add(ik, rv, ee, RIGHT, a0, a0, b0, b1, d, W, occ=225)
-                    F.add(ik, rv, ee, LEFT, a1, a1, b0, b1, d, W, occ=225)
-                    F.add(ik, rv, ee, UP, a0, a1, b0, b0, d, W, occ=235)
-                    F.add(ik, rv, ee, DOWN, a0, a1, b1, b1, d, W, occ=200)
+                    for v, face, end in ((a0, RIGHT, "a"), (a1, LEFT, "b")):                         # no jamb where the glass goes on round a corner
+                        q = np.array([end not in self.joined.get(k, "") for k, hit in zip(idx, s) if hit])
+                        F.add(ik, rv, ee[q], face, v[q], v[q], b0[q], b1[q], d[q], deep, occ=225)
+                    F.add(ik, rv, ee, UP, ua[s], ub[s], b0, b0, d, deep, occ=235, b0=wa[s], b1=wb[s])
+                    F.add(ik, rv, ee, DOWN, ua[s], ub[s], b1, b1, d, deep, occ=200, b0=wa[s], b1=wb[s])
             if st["sill"] and low.any():
                 sm, sh, sp = st["sill"]
                 if st["plinth"] and abs(sp - st["plinth"][2]) < 0.008:      # never in one plane with the plinth

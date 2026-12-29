@@ -237,7 +237,7 @@ About 3 m of concrete path squeezed between Ryder's car park and the wall of the
 - **LightView:** the city value 55.6 m looks like a lower roof; about 64 m fits 21 storeys [E].
 - **ISEC** has two roof heights: lab bar 37.2 m, office pod 28.9 m. Its second floor should sit about 4.5 m above the first so that it meets the bridge; the table has 5.3 m. EXP needs about 4 m; the table has 5.4 m.
 - **10 Coventry St** has its street on the NE side. **Renaissance Park's** NE side now faces the 840 Columbus construction fence.
-- **West Village F** is two parallel bars: the curved north bar (23.3 m) and a straight south bar 39 by 10 m, one storey higher (27.0 m, plant to 30.3 m) [M].
+- **West Village F** is two parallel bars: the curved north bar (23.3 m) and a straight south bar 39 by 10 m, one storey higher (27.0 m, plant to 30.3 m) [M]. In the game storeys 3 to 7 follow the floor plans (`interiors.md`): bridges between the bars on 3, 4 and 6, a roof terrace at 20.2 m before storey 7, roofs at 23.4 m and 26.7 m.
 - **International Village** has a step block 44.1 m high between the north block and the West tower, about X -100 to -85, Z 436 to 453 [M].
 - **Nightingale Hall** has a long curved front on Forsyth St, and **Lake Hall** is L-shaped with its main door in the rounded corner at (-196,64).
 - **Tunnels:** the university tunnel network reaches none of these buildings. The only underground link here is Behrakis to the West Village garage.

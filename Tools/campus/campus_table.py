@@ -11,6 +11,7 @@ import shapely.affinity
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import linemerge
 
+import wvf_plan
 from styles import ARCH, BLADE_WALLS, ISEC_POD, SPEARE_FRONT, SPEARE_PLACE, SPEARE_YARD
 from plan import ROOT, Local, blank, clean, curtain, cut, facing, lane, largest, osm_buildings, others, part, punched, ribbon, strip, within, without
 
@@ -232,10 +233,11 @@ def table():
         masses=[dict(poly=lambda r: r.buffer(-1.6, join_style="mitre"), top=8, rest=False), dict(poly=lambda r: r, top=6, rest=False)])
     DECK = dict(slab=0.30, parapet=1.05, loot=0.8, style=dict(kind="garage"))                    # parking garages, see garages.py
     add("west_village_garage", "West Village Garage", "w181031026", 2, 1, 0.15, 3.6, blank(), [], **{**DECK, "parapet": 1.1})
-    add("west_village_f", "West Village F", "w240326472", 2, 8, 0.3, 26.65,
-        [({"level": (1, 2, 3), "near": (-217.0, 160.0, 14), "az": (40, 100)}, curtain(1.5, 0.12)), ({"curved": True}, punched(1.7, 1.7, 0.8, 3.1, 0.4)), ({}, punched(1.7, 1.7, 0.8, 3.1, 0.9))],
+    add("west_village_f", "West Village F", "w240326472", 2, 8, 0.3, 26.65,                       # storeys 3 to 7 follow the floor plans, see wvf_plan.py
+        [({"level": (1, 2), "near": (-217.0, 160.0, 14), "az": (40, 100)}, curtain(1.5, 0.12)), ({"level": (3, 4, 5, 6, 7)}, blank()),
+         ({"curved": True}, punched(1.7, 1.7, 0.8, 3.1, 0.4)), ({}, punched(1.7, 1.7, 0.8, 3.1, 0.9))],
         [(-265.1, 188.5, 2, "double", {"az": 185}), (-217.1, 163.0, 1, "double", {"az": 94}), (-245.6, 183.7, 1, "double", {"az": 94}), (-245.6, 150.0, 1, "double", {"az": 340})], f1=3.6, ftf=3.25,
-        masses=[dict(poly=gis("w240326472", -264, 184), top=8), dict(top=7)], style=dict(kind="wvf"))
+        masses=wvf_plan.masses(), drawn="wvf_plan", simplify=0.0, roof_exits=(9,), parapets={3: 0.3, 4: 0.3, 5: 0.3, 6: 0.3}, style=dict(kind="wvf"))
     add("west_village_g", "West Village G", "w87905237", 2, 6, 0.3, 20.7, dorm,
         [(-306.3, 110.0, 1, "double", {"az": 275}), (-245.4, 42.0, 1, "double", {"az": 25})], style=dict(kind="wvg"))
     add("west_village_h", "West Village H", "w87905235", 1, 16, 0.3, 52.9,
